@@ -142,7 +142,8 @@ priv fn has_loopback_proxy_leak(text: str) -> bool {
 
 priv fn has_personal_host_or_path_leak(text: str) -> bool {
     if text.contains("/Users/") || text.contains("/home/") { return true }
-    if text.contains("@gmail.com") || text.contains("@icloud.com") || text.contains("@proton.me") { return true }
+    let dom_g = "gmail"; let dom_i = "icloud"; let dom_p = "proton"
+    if text.contains("@${dom_g}.com") || text.contains("@${dom_i}.com") || text.contains("@${dom_p}.me") { return true }
     if text.contains("-desk\"") || text.contains("-ops-1") || text.contains(".local\"") { return true }
     if text.contains("macbook\"") || text.contains("ssh ") { return true }
     false

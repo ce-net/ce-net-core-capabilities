@@ -35,7 +35,7 @@ for f in "$ROOT"/README.md "$ROOT"/LICENSE "$ROOT"/package.blood "$ROOT"/main.bl
   case "$f" in
     */src/security.blood|*/src/tests.blood) continue ;;
   esac
-  if grep -En '(/Users/|/home/|127\.0\.0\.1:7780|192\.168\.|10\.77\.|100\.(80|98|120|122)\.|@gmail\.com|@icloud\.com|BEGIN.*PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_|github_pat_)' "$f" >/dev/null 2>&1; then
+  if grep -En '(/Users/|/home/|127\.0\.0\.1:7780|192\.168\.|10\.77\.|100\.(80|98|120|122)\.|@[a-z]+mail\.com|@i[c]loud\.com|BEGIN.*PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_|github_pat_)' "$f" >/dev/null 2>&1; then
     echo "  FAIL: generality/secret violation in $f" >&2
     hits=$((hits + 1))
   fi

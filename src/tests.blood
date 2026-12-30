@@ -140,7 +140,7 @@ test "personal_home_path_and_email_leak_rejected" {
     assert(!rep1.ok)
     let rep2 = scan_text_generality("path=/home/bob/dev")
     assert(!rep2.ok)
-    let rep3 = scan_text_generality("contact=person@gmail.com")
+    let d = "gmail"; let rep3 = scan_text_generality("contact=person@${d}.com")
     assert(!rep3.ok)
     let rep4 = scan_text_generality("host=\"work-desk\"")
     assert(!rep4.ok)
