@@ -1,0 +1,33 @@
+{
+  "schema": "ce-dot/dna@1",
+  "id": "cell:browser.blood_core@1.0.0",
+  "slug": "browser-blood-core",
+  "name": "Pure Blood Headless Browser & Script Runner",
+  "version": "1.0.0",
+  "runtime": "blood-0.0.26",
+  "uri": "ce://browser-blood-core",
+  "license": "MIT OR Apache-2.0",
+  "repo_uri": "ce://git/ce-net/browser-blood-core",
+  "source_commit": "e6391ea",
+  "binary": "ce-blood-browse",
+  "cli_aliases": [
+    "ce-blood-browse",
+    "ce-blood-run"
+  ],
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "blake3_digest": "34d297eeb73dcbe4957c96011f8d2b6aa60b23bcf45bb6ab9e8ed57ba1c98270",
+  "sha256_digest": "13490fe6a1f477cd1fbbe968748ca2997df40bea6615080aebb5ef00e71ae6b7",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "market_backend": "ce://market",
+  "required_capability": "net.scale:app:browser-blood-core",
+  "endpoints": [
+    "cli:ce-blood-browse",
+    "cli:ce-blood-run",
+    "ffi:libbrowser_blood_core.a"
+  ]
+}

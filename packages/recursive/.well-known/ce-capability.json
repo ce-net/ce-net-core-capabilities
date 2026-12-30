@@ -1,0 +1,43 @@
+{
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "kind": "ce.installable.capability@1",
+  "cell_id": "cell:ce.recursive_engine@1.0.0",
+  "slug": "recursive",
+  "name": "CE-Net Recursive Improvement Engine",
+  "version": "1.0.0",
+  "summary": "Universal scheduled self-recursive improvement engine and depth-bounded child-agent spawner",
+  "uri": "ce://recursive",
+  "license": "MIT OR Apache-2.0",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "price_minor": 0,
+  "currency": "USD",
+  "visibility": "PublicOpenSource",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "binary_name": "ce-recursive-engine",
+  "cli_aliases": [
+    "ce-recursive-engine"
+  ],
+  "service_unit": "ce-recursive-engine.service",
+  "daemon_capable": true,
+  "blake3_digest": "8ce4f8e9bc8e980bb86d63de577e06c4b813fe2a3b9c51c0ea5c61b027935300",
+  "required_rights": [
+    "Read",
+    "Run",
+    "SpawnBot",
+    "UseMemory"
+  ],
+  "hard_denied_passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "passkey_approve_uri": "ce://approve"
+}

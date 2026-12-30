@@ -1,0 +1,44 @@
+{
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "kind": "ce.installable.capability@1",
+  "cell_id": "cell:ce.compute_recovery@1.0.0",
+  "slug": "compute-recovery",
+  "name": "CE-Net Compute Recovery & Placement Router",
+  "version": "1.0.0",
+  "summary": "Universal fail-closed compute recovery, zero-Chromium reaper, and multi-node placement router",
+  "uri": "ce://compute-recovery",
+  "license": "MIT OR Apache-2.0",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "price_minor": 0,
+  "currency": "USD",
+  "visibility": "PublicOpenSource",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "binary_name": "ce-compute-recover",
+  "cli_aliases": [
+    "ce-compute-recover",
+    "ce-compute-recovery-http"
+  ],
+  "service_unit": "ce-compute-recovery.service",
+  "daemon_capable": true,
+  "blake3_digest": "a0c7a969fd0c54f9b4a0afd3cdebeeb99f1a84b803a4d028046e377f069ab833",
+  "required_rights": [
+    "Read",
+    "Run",
+    "CleanupTemp",
+    "DeployPrivate"
+  ],
+  "hard_denied_passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "passkey_approve_uri": "ce://approve"
+}

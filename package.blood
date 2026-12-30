@@ -1,0 +1,6 @@
+Package {
+    name: "ce_cap_install"
+    version: "1.0.0"
+    entry: "ce_cap_install.main"
+    caps: [.Fs, .Env, .Stdio, .Process, .Clock]
+}

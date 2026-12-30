@@ -1,0 +1,35 @@
+{
+  "schema": "ce-dot/dna@1",
+  "id": "cell:ce.triad_harness@1.0.0",
+  "slug": "triad-harness",
+  "name": "CE-Net Warm-Triad Multi-Provider Harness",
+  "version": "1.0.0",
+  "runtime": "blood-0.0.26",
+  "uri": "ce://triad-harness",
+  "license": "MIT OR Apache-2.0",
+  "repo_uri": "ce://git/ce-net/ce-triad-harness-blood",
+  "source_commit": "eda73a3",
+  "binary": "ce-triad-http",
+  "cli_aliases": [
+    "ce-triad",
+    "ce-triad-http"
+  ],
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "blake3_digest": "463246e81249a628e7a58823746de9822a13a5bc3b246583c6a6c6077f6fbbce",
+  "sha256_digest": "920b31f2a23618798f19ec03825d93ecf524577f80dd8e7fce6d96ccb185a61b",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "market_backend": "ce://market",
+  "required_capability": "net.scale:app:triad-harness",
+  "endpoints": [
+    "/",
+    "/health",
+    "/.well-known/ce-capability.json",
+    "/v1/triads",
+    "/v1/failover"
+  ]
+}

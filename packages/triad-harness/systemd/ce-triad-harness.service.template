@@ -1,0 +1,17 @@
+[Unit]
+Description=CE-Net Warm-Triad Multi-Provider Harness (cell:ce.triad_harness@1.0.0)
+After=network-online.target
+
+[Service]
+Type=simple
+Environment=CE_DYNAMIC_MESH_DISCOVERY=1
+Environment=CE_MARKET_URI=ce://market
+Environment=CE_APPROVE_URI=ce://approve
+ExecStart=%h/.local/bin/ce-triad-http
+Restart=on-failure
+RestartSec=3
+MemoryMax=256M
+CPUQuota=50%
+
+[Install]
+WantedBy=default.target

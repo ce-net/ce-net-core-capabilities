@@ -1,0 +1,41 @@
+{
+  "schema": "ce-dot/dna@1",
+  "id": "cell:ce.compute_recovery@1.0.0",
+  "slug": "compute-recovery",
+  "name": "CE-Net Compute Recovery & Placement Router",
+  "version": "1.0.0",
+  "runtime": "blood-0.0.26",
+  "uri": "ce://compute-recovery",
+  "license": "MIT OR Apache-2.0",
+  "repo_uri": "ce://git/ce-net/ce-compute-recovery-blood",
+  "source_commit": "4e8bcab542e6e2fcce1f51e5946fd516d9859099",
+  "binary": "ce-compute-recover",
+  "cli_aliases": [
+    "ce-compute-recover",
+    "ce-compute-recovery-http"
+  ],
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "blake3_digest": "a0c7a969fd0c54f9b4a0afd3cdebeeb99f1a84b803a4d028046e377f069ab833",
+  "sha256_digest": "14ae67b5df4c1171dc36f00f2f9547a2ab51d7830972fee90186b5caa89a41ad",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "market_backend": "ce://market",
+  "required_capability": "net.scale:app:compute-recovery",
+  "endpoints": [
+    "/",
+    "/health",
+    "/ce/descriptor",
+    "/.well-known/ce-capability.json",
+    "/v1/status",
+    "/v1/opportunities",
+    "/v1/route",
+    "/v1/receipts",
+    "/v1/scan",
+    "/v1/reclaim/plan",
+    "/v1/reclaim/chromium"
+  ]
+}

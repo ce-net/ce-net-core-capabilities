@@ -1,0 +1,43 @@
+{
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "kind": "ce.installable.capability@1",
+  "cell_id": "cell:ce.bot_auditor@1.0.0",
+  "slug": "bot-auditor",
+  "name": "CE-Net Autonomous Bot Usefulness Auditor",
+  "version": "1.0.0",
+  "summary": "Universal scheduled autonomous agent usefulness auditor (bots that verify bots) with anti-boilerplate scoring",
+  "uri": "ce://bot-auditor",
+  "license": "MIT OR Apache-2.0",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "price_minor": 0,
+  "currency": "USD",
+  "visibility": "PublicOpenSource",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "binary_name": "ce-bot-auditor-core",
+  "cli_aliases": [
+    "ce-bot-auditor",
+    "ce-bot-auditor-core"
+  ],
+  "service_unit": "ce-bot-auditor.service",
+  "daemon_capable": true,
+  "blake3_digest": "ecf8b8b0706e4c2a410934fde07ea4d41b70ee45c9f48f2e34f878d6e138da77",
+  "required_rights": [
+    "Read",
+    "Run",
+    "PostTrana"
+  ],
+  "hard_denied_passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "passkey_approve_uri": "ce://approve"
+}

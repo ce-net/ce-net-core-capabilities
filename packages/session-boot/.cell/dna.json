@@ -1,0 +1,36 @@
+{
+  "schema": "ce-dot/dna@1",
+  "id": "cell:ce.session_boot@1.0.0",
+  "slug": "session-boot",
+  "name": "CE-Net Multi-Provider Session Boot",
+  "version": "1.0.0",
+  "runtime": "blood-0.0.26",
+  "uri": "ce://session-boot",
+  "license": "MIT OR Apache-2.0",
+  "repo_uri": "ce://git/ce-net/ce-session-boot-blood",
+  "source_commit": "a5f9349",
+  "binary": "ce-session-boot-http",
+  "cli_aliases": [
+    "ce-session-boot",
+    "ce-session-boot-http",
+    "ce-session-boot-hook"
+  ],
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "blake3_digest": "6a420603926a475196b9ed80e8ebb9f68e4e6add3be7e6d60c734ca442608dd3",
+  "sha256_digest": "00a322cf62ef60b504a2304239d36031e468b02045dd5d2f0531ba92a8db7ff2",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "market_backend": "ce://market",
+  "required_capability": "net.scale:app:session-boot",
+  "endpoints": [
+    "/",
+    "/health",
+    "/.well-known/ce-capability.json",
+    "/v1/boot",
+    "/v1/topology"
+  ]
+}

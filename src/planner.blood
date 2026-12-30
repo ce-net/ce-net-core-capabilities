@@ -1,0 +1,183 @@
+namespace ce_cap_install
+
+@derive(std.Json)
+pub struct HostProfile {
+    pub os: str,
+    pub arch: str,
+    pub role: str,
+    pub sacred_workstation: bool,
+    pub free_disk_mb: u64,
+    pub load_pct: u64,
+}
+
+@derive(std.Json)
+pub struct InstallPlan {
+    pub ok: bool,
+    pub denial_code: str,
+    pub slug: str,
+    pub cell_id: str,
+    pub uri: str,
+    pub mode: str,
+    pub arch_target: str,
+    pub dry_run: bool,
+    pub blake3_digest: str,
+    pub dynamic_mesh_discovery: bool,
+    pub steps: Vec<str>,
+    pub notes: Vec<str>,
+}
+
+pub fn arch_supported(desc: CapabilityDescriptor, target: str) -> bool {
+    for i in 0..desc.supported_archs.len() {
+        if desc.supported_archs[i] == target {
+            return true
+        }
+    }
+    false
+}
+
+pub fn build_install_plan(
+    desc: CapabilityDescriptor,
+    host: HostProfile,
+    requested_mode: str,
+    dry_run: bool,
+) -> InstallPlan {
+    let steps: Vec<str> = []
+    let notes: Vec<str> = []
+
+    let sec = validate_descriptor(desc)
+    if !sec.ok {
+        return InstallPlan {
+            ok: false,
+            denial_code: "ManifestSecurityDenied",
+            slug: desc.slug.clone(),
+            cell_id: desc.cell_id.clone(),
+            uri: desc.uri.clone(),
+            mode: requested_mode.clone(),
+            arch_target: "${host.os}/${host.arch}",
+            dry_run: dry_run,
+            blake3_digest: desc.blake3_digest.clone(),
+            dynamic_mesh_discovery: desc.dynamic_mesh_discovery,
+            steps: steps.clone(),
+            notes: sec.findings.clone(),
+        }
+    }
+
+    if host.free_disk_mb < 512 {
+        notes.push("AdmissionDenied: free disk below 512 MB safety floor")
+        return InstallPlan {
+            ok: false,
+            denial_code: "DiskFloorDenied",
+            slug: desc.slug.clone(),
+            cell_id: desc.cell_id.clone(),
+            uri: desc.uri.clone(),
+            mode: requested_mode.clone(),
+            arch_target: "${host.os}/${host.arch}",
+            dry_run: dry_run,
+            blake3_digest: desc.blake3_digest.clone(),
+            dynamic_mesh_discovery: desc.dynamic_mesh_discovery,
+            steps: steps.clone(),
+            notes: notes.clone(),
+        }
+    }
+
+    if host.load_pct > 85 {
+        notes.push("AdmissionDenied: host load exceeds 85% admission ceiling")
+        return InstallPlan {
+            ok: false,
+            denial_code: "LoadCeilingDenied",
+            slug: desc.slug.clone(),
+            cell_id: desc.cell_id.clone(),
+            uri: desc.uri.clone(),
+            mode: requested_mode.clone(),
+            arch_target: "${host.os}/${host.arch}",
+            dry_run: dry_run,
+            blake3_digest: desc.blake3_digest.clone(),
+            dynamic_mesh_discovery: desc.dynamic_mesh_discovery,
+            steps: steps.clone(),
+            notes: notes.clone(),
+        }
+    }
+
+    let is_sacred = host.sacred_workstation || host.os == "darwin" || host.role == "workstation"
+    let effective_mode = if requested_mode == "auto" {
+        if is_sacred || !desc.daemon_capable { "client" } else { "daemon" }
+    } else {
+        requested_mode.clone()
+    }
+
+    if is_sacred && effective_mode == "daemon" {
+        notes.push("SacredWorkstationDenied: background server daemons are forbidden on macOS/workstations; install client-wrapper locally and offload daemons to an admitted Linux mesh worker")
+        return InstallPlan {
+            ok: false,
+            denial_code: "SacredWorkstationDenied",
+            slug: desc.slug.clone(),
+            cell_id: desc.cell_id.clone(),
+            uri: desc.uri.clone(),
+            mode: effective_mode.clone(),
+            arch_target: "${host.os}/${host.arch}-client",
+            dry_run: dry_run,
+            blake3_digest: desc.blake3_digest.clone(),
+            dynamic_mesh_discovery: desc.dynamic_mesh_discovery,
+            steps: steps.clone(),
+            notes: notes.clone(),
+        }
+    }
+
+    let arch_target = if host.os == "darwin" {
+        "darwin/${host.arch}-client"
+    } else {
+        "${host.os}/${host.arch}"
+    }
+
+    if !arch_supported(desc, arch_target) {
+        notes.push("UnsupportedArch: target '$arch_target' is not in supported_archs")
+        return InstallPlan {
+            ok: false,
+            denial_code: "UnsupportedArch",
+            slug: desc.slug.clone(),
+            cell_id: desc.cell_id.clone(),
+            uri: desc.uri.clone(),
+            mode: effective_mode.clone(),
+            arch_target: arch_target,
+            dry_run: dry_run,
+            blake3_digest: desc.blake3_digest.clone(),
+            dynamic_mesh_discovery: desc.dynamic_mesh_discovery,
+            steps: steps.clone(),
+            notes: notes.clone(),
+        }
+    }
+
+    steps.push("1. Verify BLAKE3-256 digest == ${desc.blake3_digest}")
+    steps.push("2. Verify CE-SCOPE-20 policy and 4 hard-denied passkey locks -> ce://approve")
+
+    if effective_mode == "client" {
+        steps.push("3. Install lightweight client wrapper into ~/.local/bin/${desc.binary_name} (zero local daemon)")
+        steps.push("4. Discover active mesh capability provider dynamically via ce-scale (${desc.uri})")
+        notes.push("SacredWorkstation-safe client mode: zero background daemons, zero local compiles")
+    } else {
+        steps.push("3. Install Pure Blood binary into ~/.local/bin/${desc.binary_name}")
+        if desc.service_unit.len() > 0 {
+            steps.push("4. Install host-agnostic systemd user unit ~/.config/systemd/user/${desc.service_unit} using %h paths")
+            steps.push("5. Reload and enable unit via systemctl --user enable --now ${desc.service_unit}")
+        } else {
+            steps.push("4. CLI-only capability: no systemd daemon required")
+        }
+        steps.push("6. Publish private PQC route via ce-scale-deploy ${desc.slug} (dynamic peer discovery, zero hardcoded hosts)")
+        notes.push("Admitted Linux worker daemon plan ready (zero manual peer editing)")
+    }
+
+    InstallPlan {
+        ok: true,
+        denial_code: "NONE",
+        slug: desc.slug.clone(),
+        cell_id: desc.cell_id.clone(),
+        uri: desc.uri.clone(),
+        mode: effective_mode.clone(),
+        arch_target: arch_target,
+        dry_run: dry_run,
+        blake3_digest: desc.blake3_digest.clone(),
+        dynamic_mesh_discovery: desc.dynamic_mesh_discovery,
+        steps: steps.clone(),
+        notes: notes.clone(),
+    }
+}

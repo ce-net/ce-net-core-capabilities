@@ -1,0 +1,44 @@
+{
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "kind": "ce.installable.capability@1",
+  "cell_id": "cell:ce.session_boot@1.0.0",
+  "slug": "session-boot",
+  "name": "CE-Net Multi-Provider Session Boot",
+  "version": "1.0.0",
+  "summary": "Universal multi-provider agent session-boot, live fleet topology, and quota-aware context capability",
+  "uri": "ce://session-boot",
+  "license": "MIT OR Apache-2.0",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "price_minor": 0,
+  "currency": "USD",
+  "visibility": "PublicOpenSource",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "binary_name": "ce-session-boot-http",
+  "cli_aliases": [
+    "ce-session-boot",
+    "ce-session-boot-http",
+    "ce-session-boot-hook"
+  ],
+  "service_unit": "ce-session-boot.service",
+  "daemon_capable": true,
+  "blake3_digest": "6a420603926a475196b9ed80e8ebb9f68e4e6add3be7e6d60c734ca442608dd3",
+  "required_rights": [
+    "Read",
+    "Run",
+    "UseMemory"
+  ],
+  "hard_denied_passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "passkey_approve_uri": "ce://approve"
+}

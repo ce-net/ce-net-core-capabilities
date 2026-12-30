@@ -1,0 +1,43 @@
+{
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "kind": "ce.installable.capability@1",
+  "cell_id": "cell:browser.blood_core@1.0.0",
+  "slug": "browser-blood-core",
+  "name": "Pure Blood Headless Browser & Script Runner",
+  "version": "1.0.0",
+  "summary": "Universal Pure Blood headless browser, static verifier, software rasterizer, and cached .blood script runner with zero Chromium",
+  "uri": "ce://browser-blood-core",
+  "license": "MIT OR Apache-2.0",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "price_minor": 0,
+  "currency": "USD",
+  "visibility": "PublicOpenSource",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "binary_name": "ce-blood-browse",
+  "cli_aliases": [
+    "ce-blood-browse",
+    "ce-blood-run"
+  ],
+  "service_unit": "",
+  "daemon_capable": false,
+  "blake3_digest": "34d297eeb73dcbe4957c96011f8d2b6aa60b23bcf45bb6ab9e8ed57ba1c98270",
+  "required_rights": [
+    "Read",
+    "Run",
+    "UseBloodBrowser"
+  ],
+  "hard_denied_passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "passkey_approve_uri": "ce://approve"
+}

@@ -1,0 +1,41 @@
+{
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "kind": "ce.installable.capability@1",
+  "cell_id": "cell:ce.standing_grants@1.0.0",
+  "slug": "standing-grants",
+  "name": "CE-Net Standing Grants & Attenuation Engine",
+  "version": "1.0.0",
+  "summary": "Universal mathematical capability attenuation, BLAKE3 standing envelopes, and hardware passkey-lock engine",
+  "uri": "ce://standing-grants",
+  "license": "MIT OR Apache-2.0",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "price_minor": 0,
+  "currency": "USD",
+  "visibility": "PublicOpenSource",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "binary_name": "ce-perm",
+  "cli_aliases": [
+    "ce-perm"
+  ],
+  "service_unit": "",
+  "daemon_capable": false,
+  "blake3_digest": "5e648b9fd075c971d50b4d3c13edf52420584a43f5ac23a59d131b28c4da8229",
+  "required_rights": [
+    "Read",
+    "DelegateGrant"
+  ],
+  "hard_denied_passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "passkey_approve_uri": "ce://approve"
+}

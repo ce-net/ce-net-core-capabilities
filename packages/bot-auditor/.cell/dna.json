@@ -1,0 +1,33 @@
+{
+  "schema": "ce-dot/dna@1",
+  "id": "cell:ce.bot_auditor@1.0.0",
+  "slug": "bot-auditor",
+  "name": "CE-Net Autonomous Bot Usefulness Auditor",
+  "version": "1.0.0",
+  "runtime": "blood-0.0.26",
+  "uri": "ce://bot-auditor",
+  "license": "MIT OR Apache-2.0",
+  "repo_uri": "ce://git/ce-net/ce-bot-auditor",
+  "source_commit": "3eb8672",
+  "binary": "ce-bot-auditor-core",
+  "cli_aliases": [
+    "ce-bot-auditor",
+    "ce-bot-auditor-core"
+  ],
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "blake3_digest": "ecf8b8b0706e4c2a410934fde07ea4d41b70ee45c9f48f2e34f878d6e138da77",
+  "sha256_digest": "013c27c20aa86ad4d1875be5de52e8d0c1ee876c8e0b66c35eb78bea53125c39",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "market_backend": "ce://market",
+  "required_capability": "net.scale:app:bot-auditor",
+  "endpoints": [
+    "cli:ce-bot-auditor",
+    "stdio:health",
+    "stdio:score"
+  ]
+}

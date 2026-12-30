@@ -1,0 +1,21 @@
+{
+  "schema": "ce-scope-20/policy@1",
+  "cell_id": "cell:ce.standing_grants@1.0.0",
+  "default_decision": "Deny",
+  "visibility": "PublicOpenSource",
+  "required_rights": [
+    "Read",
+    "DelegateGrant"
+  ],
+  "hard_denied_passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "passkey_approve_uri": "ce://approve",
+  "sacred_workstation_guard": true,
+  "allow_loopback_proxy_leaks": false,
+  "allow_hardcoded_peers": false,
+  "allow_chromium": false
+}

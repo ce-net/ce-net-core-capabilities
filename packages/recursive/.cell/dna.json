@@ -1,0 +1,34 @@
+{
+  "schema": "ce-dot/dna@1",
+  "id": "cell:ce.recursive_engine@1.0.0",
+  "slug": "recursive",
+  "name": "CE-Net Recursive Improvement Engine",
+  "version": "1.0.0",
+  "runtime": "blood-0.0.26",
+  "uri": "ce://recursive",
+  "license": "MIT OR Apache-2.0",
+  "repo_uri": "ce://git/ce-net/ce-recursive-engine-blood",
+  "source_commit": "25e79ee",
+  "binary": "ce-recursive-engine",
+  "cli_aliases": [
+    "ce-recursive-engine"
+  ],
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "blake3_digest": "8ce4f8e9bc8e980bb86d63de577e06c4b813fe2a3b9c51c0ea5c61b027935300",
+  "sha256_digest": "400dfe261d09fb5ada6879dc7958f3c3dc29f5e798956a6a3088af542cf68ef6",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "market_backend": "ce://market",
+  "required_capability": "net.scale:app:recursive",
+  "endpoints": [
+    "/",
+    "/health",
+    "/.well-known/ce-capability.json",
+    "/v1/cycles",
+    "/v1/spawn"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "kind": "ce.installable.capability@1",
+  "cell_id": "cell:ce.triad_harness@1.0.0",
+  "slug": "triad-harness",
+  "name": "CE-Net Warm-Triad Multi-Provider Harness",
+  "version": "1.0.0",
+  "summary": "Universal multi-provider warm-triad harness with instant provider-death and dead-host failover",
+  "uri": "ce://triad-harness",
+  "license": "MIT OR Apache-2.0",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "price_minor": 0,
+  "currency": "USD",
+  "visibility": "PublicOpenSource",
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "supported_archs": [
+    "linux/aarch64",
+    "linux/x86_64",
+    "darwin/arm64-client"
+  ],
+  "binary_name": "ce-triad-http",
+  "cli_aliases": [
+    "ce-triad",
+    "ce-triad-http"
+  ],
+  "service_unit": "ce-triad-harness.service",
+  "daemon_capable": true,
+  "blake3_digest": "463246e81249a628e7a58823746de9822a13a5bc3b246583c6a6c6077f6fbbce",
+  "required_rights": [
+    "Read",
+    "Run",
+    "SpawnBot",
+    "PostTrana"
+  ],
+  "hard_denied_passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "passkey_approve_uri": "ce://approve"
+}

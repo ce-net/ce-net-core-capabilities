@@ -1,0 +1,406 @@
+{
+  "ok": true,
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "uri": "ce://core-caps",
+  "market_backend": "ce://market",
+  "license": "MIT OR Apache-2.0",
+  "installer": "ce-cap-install",
+  "count": 7,
+  "capabilities": [
+    {
+      "protocol": "TRANA-CAP-CONTENT-1.0",
+      "kind": "ce.installable.capability@1",
+      "cell_id": "cell:ce.compute_recovery@1.0.0",
+      "slug": "compute-recovery",
+      "name": "CE-Net Compute Recovery & Placement Router",
+      "version": "1.0.0",
+      "summary": "Universal fail-closed compute recovery, zero-Chromium reaper, and multi-node placement router",
+      "uri": "ce://compute-recovery",
+      "license": "MIT OR Apache-2.0",
+      "market_backend": "ce://market",
+      "single_shared_market_backend": true,
+      "price_minor": 0,
+      "currency": "USD",
+      "visibility": "PublicOpenSource",
+      "dynamic_mesh_discovery": true,
+      "zero_personal_hosts": true,
+      "supported_archs": [
+        "linux/aarch64",
+        "linux/x86_64",
+        "darwin/arm64-client"
+      ],
+      "binary_name": "ce-compute-recover",
+      "cli_aliases": [
+        "ce-compute-recover",
+        "ce-compute-recovery-http"
+      ],
+      "service_unit": "ce-compute-recovery.service",
+      "daemon_capable": true,
+      "blake3_digest": "a0c7a969fd0c54f9b4a0afd3cdebeeb99f1a84b803a4d028046e377f069ab833",
+      "required_rights": [
+        "Read",
+        "Run",
+        "CleanupTemp",
+        "DeployPrivate"
+      ],
+      "hard_denied_passkey_locks": [
+        "Pay",
+        "SignLegal",
+        "PermanentDelete",
+        "ExternalSend"
+      ],
+      "passkey_approve_uri": "ce://approve",
+      "sha256_digest": "14ae67b5df4c1171dc36f00f2f9547a2ab51d7830972fee90186b5caa89a41ad",
+      "source_commit": "4e8bcab542e6e2fcce1f51e5946fd516d9859099",
+      "repo_uri": "ce://git/ce-net/ce-compute-recovery-blood",
+      "category": "infrastructure",
+      "endpoints": [
+        "/",
+        "/health",
+        "/ce/descriptor",
+        "/.well-known/ce-capability.json",
+        "/v1/status",
+        "/v1/opportunities",
+        "/v1/route",
+        "/v1/receipts",
+        "/v1/scan",
+        "/v1/reclaim/plan",
+        "/v1/reclaim/chromium"
+      ],
+      "install_cmd": "ce-cap-install install compute-recovery --dry-run",
+      "inspect_cmd": "ce-cap-install inspect compute-recovery"
+    },
+    {
+      "protocol": "TRANA-CAP-CONTENT-1.0",
+      "kind": "ce.installable.capability@1",
+      "cell_id": "cell:ce.session_boot@1.0.0",
+      "slug": "session-boot",
+      "name": "CE-Net Multi-Provider Session Boot",
+      "version": "1.0.0",
+      "summary": "Universal multi-provider agent session-boot, live fleet topology, and quota-aware context capability",
+      "uri": "ce://session-boot",
+      "license": "MIT OR Apache-2.0",
+      "market_backend": "ce://market",
+      "single_shared_market_backend": true,
+      "price_minor": 0,
+      "currency": "USD",
+      "visibility": "PublicOpenSource",
+      "dynamic_mesh_discovery": true,
+      "zero_personal_hosts": true,
+      "supported_archs": [
+        "linux/aarch64",
+        "linux/x86_64",
+        "darwin/arm64-client"
+      ],
+      "binary_name": "ce-session-boot-http",
+      "cli_aliases": [
+        "ce-session-boot",
+        "ce-session-boot-http",
+        "ce-session-boot-hook"
+      ],
+      "service_unit": "ce-session-boot.service",
+      "daemon_capable": true,
+      "blake3_digest": "6a420603926a475196b9ed80e8ebb9f68e4e6add3be7e6d60c734ca442608dd3",
+      "required_rights": [
+        "Read",
+        "Run",
+        "UseMemory"
+      ],
+      "hard_denied_passkey_locks": [
+        "Pay",
+        "SignLegal",
+        "PermanentDelete",
+        "ExternalSend"
+      ],
+      "passkey_approve_uri": "ce://approve",
+      "sha256_digest": "00a322cf62ef60b504a2304239d36031e468b02045dd5d2f0531ba92a8db7ff2",
+      "source_commit": "a5f9349",
+      "repo_uri": "ce://git/ce-net/ce-session-boot-blood",
+      "category": "agent-runtime",
+      "endpoints": [
+        "/",
+        "/health",
+        "/.well-known/ce-capability.json",
+        "/v1/boot",
+        "/v1/topology"
+      ],
+      "install_cmd": "ce-cap-install install session-boot --dry-run",
+      "inspect_cmd": "ce-cap-install inspect session-boot"
+    },
+    {
+      "protocol": "TRANA-CAP-CONTENT-1.0",
+      "kind": "ce.installable.capability@1",
+      "cell_id": "cell:ce.triad_harness@1.0.0",
+      "slug": "triad-harness",
+      "name": "CE-Net Warm-Triad Multi-Provider Harness",
+      "version": "1.0.0",
+      "summary": "Universal multi-provider warm-triad harness with instant provider-death and dead-host failover",
+      "uri": "ce://triad-harness",
+      "license": "MIT OR Apache-2.0",
+      "market_backend": "ce://market",
+      "single_shared_market_backend": true,
+      "price_minor": 0,
+      "currency": "USD",
+      "visibility": "PublicOpenSource",
+      "dynamic_mesh_discovery": true,
+      "zero_personal_hosts": true,
+      "supported_archs": [
+        "linux/aarch64",
+        "linux/x86_64",
+        "darwin/arm64-client"
+      ],
+      "binary_name": "ce-triad-http",
+      "cli_aliases": [
+        "ce-triad",
+        "ce-triad-http"
+      ],
+      "service_unit": "ce-triad-harness.service",
+      "daemon_capable": true,
+      "blake3_digest": "463246e81249a628e7a58823746de9822a13a5bc3b246583c6a6c6077f6fbbce",
+      "required_rights": [
+        "Read",
+        "Run",
+        "SpawnBot",
+        "PostTrana"
+      ],
+      "hard_denied_passkey_locks": [
+        "Pay",
+        "SignLegal",
+        "PermanentDelete",
+        "ExternalSend"
+      ],
+      "passkey_approve_uri": "ce://approve",
+      "sha256_digest": "920b31f2a23618798f19ec03825d93ecf524577f80dd8e7fce6d96ccb185a61b",
+      "source_commit": "eda73a3",
+      "repo_uri": "ce://git/ce-net/ce-triad-harness-blood",
+      "category": "agent-runtime",
+      "endpoints": [
+        "/",
+        "/health",
+        "/.well-known/ce-capability.json",
+        "/v1/triads",
+        "/v1/failover"
+      ],
+      "install_cmd": "ce-cap-install install triad-harness --dry-run",
+      "inspect_cmd": "ce-cap-install inspect triad-harness"
+    },
+    {
+      "protocol": "TRANA-CAP-CONTENT-1.0",
+      "kind": "ce.installable.capability@1",
+      "cell_id": "cell:ce.standing_grants@1.0.0",
+      "slug": "standing-grants",
+      "name": "CE-Net Standing Grants & Attenuation Engine",
+      "version": "1.0.0",
+      "summary": "Universal mathematical capability attenuation, BLAKE3 standing envelopes, and hardware passkey-lock engine",
+      "uri": "ce://standing-grants",
+      "license": "MIT OR Apache-2.0",
+      "market_backend": "ce://market",
+      "single_shared_market_backend": true,
+      "price_minor": 0,
+      "currency": "USD",
+      "visibility": "PublicOpenSource",
+      "dynamic_mesh_discovery": true,
+      "zero_personal_hosts": true,
+      "supported_archs": [
+        "linux/aarch64",
+        "linux/x86_64",
+        "darwin/arm64-client"
+      ],
+      "binary_name": "ce-perm",
+      "cli_aliases": [
+        "ce-perm"
+      ],
+      "service_unit": "",
+      "daemon_capable": false,
+      "blake3_digest": "5e648b9fd075c971d50b4d3c13edf52420584a43f5ac23a59d131b28c4da8229",
+      "required_rights": [
+        "Read",
+        "DelegateGrant"
+      ],
+      "hard_denied_passkey_locks": [
+        "Pay",
+        "SignLegal",
+        "PermanentDelete",
+        "ExternalSend"
+      ],
+      "passkey_approve_uri": "ce://approve",
+      "sha256_digest": "e0e123e68ed939fb5b026cfe903c6e6a9849b918dc733db9061df31a455de4a5",
+      "source_commit": "390faf3",
+      "repo_uri": "ce://git/ce-net/ce-standing-grants-blood",
+      "category": "security",
+      "endpoints": [
+        "stdio:health",
+        "stdio:issue",
+        "stdio:delegate",
+        "stdio:verify",
+        "stdio:revoke"
+      ],
+      "install_cmd": "ce-cap-install install standing-grants --dry-run",
+      "inspect_cmd": "ce-cap-install inspect standing-grants"
+    },
+    {
+      "protocol": "TRANA-CAP-CONTENT-1.0",
+      "kind": "ce.installable.capability@1",
+      "cell_id": "cell:ce.recursive_engine@1.0.0",
+      "slug": "recursive",
+      "name": "CE-Net Recursive Improvement Engine",
+      "version": "1.0.0",
+      "summary": "Universal scheduled self-recursive improvement engine and depth-bounded child-agent spawner",
+      "uri": "ce://recursive",
+      "license": "MIT OR Apache-2.0",
+      "market_backend": "ce://market",
+      "single_shared_market_backend": true,
+      "price_minor": 0,
+      "currency": "USD",
+      "visibility": "PublicOpenSource",
+      "dynamic_mesh_discovery": true,
+      "zero_personal_hosts": true,
+      "supported_archs": [
+        "linux/aarch64",
+        "linux/x86_64",
+        "darwin/arm64-client"
+      ],
+      "binary_name": "ce-recursive-engine",
+      "cli_aliases": [
+        "ce-recursive-engine"
+      ],
+      "service_unit": "ce-recursive-engine.service",
+      "daemon_capable": true,
+      "blake3_digest": "8ce4f8e9bc8e980bb86d63de577e06c4b813fe2a3b9c51c0ea5c61b027935300",
+      "required_rights": [
+        "Read",
+        "Run",
+        "SpawnBot",
+        "UseMemory"
+      ],
+      "hard_denied_passkey_locks": [
+        "Pay",
+        "SignLegal",
+        "PermanentDelete",
+        "ExternalSend"
+      ],
+      "passkey_approve_uri": "ce://approve",
+      "sha256_digest": "400dfe261d09fb5ada6879dc7958f3c3dc29f5e798956a6a3088af542cf68ef6",
+      "source_commit": "25e79ee",
+      "repo_uri": "ce://git/ce-net/ce-recursive-engine-blood",
+      "category": "autonomy",
+      "endpoints": [
+        "/",
+        "/health",
+        "/.well-known/ce-capability.json",
+        "/v1/cycles",
+        "/v1/spawn"
+      ],
+      "install_cmd": "ce-cap-install install recursive --dry-run",
+      "inspect_cmd": "ce-cap-install inspect recursive"
+    },
+    {
+      "protocol": "TRANA-CAP-CONTENT-1.0",
+      "kind": "ce.installable.capability@1",
+      "cell_id": "cell:browser.blood_core@1.0.0",
+      "slug": "browser-blood-core",
+      "name": "Pure Blood Headless Browser & Script Runner",
+      "version": "1.0.0",
+      "summary": "Universal Pure Blood headless browser, static verifier, software rasterizer, and cached .blood script runner with zero Chromium",
+      "uri": "ce://browser-blood-core",
+      "license": "MIT OR Apache-2.0",
+      "market_backend": "ce://market",
+      "single_shared_market_backend": true,
+      "price_minor": 0,
+      "currency": "USD",
+      "visibility": "PublicOpenSource",
+      "dynamic_mesh_discovery": true,
+      "zero_personal_hosts": true,
+      "supported_archs": [
+        "linux/aarch64",
+        "linux/x86_64",
+        "darwin/arm64-client"
+      ],
+      "binary_name": "ce-blood-browse",
+      "cli_aliases": [
+        "ce-blood-browse",
+        "ce-blood-run"
+      ],
+      "service_unit": "",
+      "daemon_capable": false,
+      "blake3_digest": "34d297eeb73dcbe4957c96011f8d2b6aa60b23bcf45bb6ab9e8ed57ba1c98270",
+      "required_rights": [
+        "Read",
+        "Run",
+        "UseBloodBrowser"
+      ],
+      "hard_denied_passkey_locks": [
+        "Pay",
+        "SignLegal",
+        "PermanentDelete",
+        "ExternalSend"
+      ],
+      "passkey_approve_uri": "ce://approve",
+      "sha256_digest": "13490fe6a1f477cd1fbbe968748ca2997df40bea6615080aebb5ef00e71ae6b7",
+      "source_commit": "e6391ea",
+      "repo_uri": "ce://git/ce-net/browser-blood-core",
+      "category": "browser-runtime",
+      "endpoints": [
+        "cli:ce-blood-browse",
+        "cli:ce-blood-run",
+        "ffi:libbrowser_blood_core.a"
+      ],
+      "install_cmd": "ce-cap-install install browser-blood-core --dry-run",
+      "inspect_cmd": "ce-cap-install inspect browser-blood-core"
+    },
+    {
+      "protocol": "TRANA-CAP-CONTENT-1.0",
+      "kind": "ce.installable.capability@1",
+      "cell_id": "cell:ce.bot_auditor@1.0.0",
+      "slug": "bot-auditor",
+      "name": "CE-Net Autonomous Bot Usefulness Auditor",
+      "version": "1.0.0",
+      "summary": "Universal scheduled autonomous agent usefulness auditor (bots that verify bots) with anti-boilerplate scoring",
+      "uri": "ce://bot-auditor",
+      "license": "MIT OR Apache-2.0",
+      "market_backend": "ce://market",
+      "single_shared_market_backend": true,
+      "price_minor": 0,
+      "currency": "USD",
+      "visibility": "PublicOpenSource",
+      "dynamic_mesh_discovery": true,
+      "zero_personal_hosts": true,
+      "supported_archs": [
+        "linux/aarch64",
+        "linux/x86_64",
+        "darwin/arm64-client"
+      ],
+      "binary_name": "ce-bot-auditor-core",
+      "cli_aliases": [
+        "ce-bot-auditor",
+        "ce-bot-auditor-core"
+      ],
+      "service_unit": "ce-bot-auditor.service",
+      "daemon_capable": true,
+      "blake3_digest": "ecf8b8b0706e4c2a410934fde07ea4d41b70ee45c9f48f2e34f878d6e138da77",
+      "required_rights": [
+        "Read",
+        "Run",
+        "PostTrana"
+      ],
+      "hard_denied_passkey_locks": [
+        "Pay",
+        "SignLegal",
+        "PermanentDelete",
+        "ExternalSend"
+      ],
+      "passkey_approve_uri": "ce://approve",
+      "sha256_digest": "013c27c20aa86ad4d1875be5de52e8d0c1ee876c8e0b66c35eb78bea53125c39",
+      "source_commit": "3eb8672",
+      "repo_uri": "ce://git/ce-net/ce-bot-auditor",
+      "category": "governance",
+      "endpoints": [
+        "cli:ce-bot-auditor",
+        "stdio:health",
+        "stdio:score"
+      ],
+      "install_cmd": "ce-cap-install install bot-auditor --dry-run",
+      "inspect_cmd": "ce-cap-install inspect bot-auditor"
+    }
+  ]
+}

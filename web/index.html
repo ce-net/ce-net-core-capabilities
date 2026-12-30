@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ce://core-caps — CE-Net General Core Capabilities Directory</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-2: #182030;
+      --border: #263248;
+      --ink: #ecf2ff;
+      --muted: #98a8c4;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --lock: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #131b2d 0%, var(--bg) 55%);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 20px;
+      background: rgba(11, 14, 20, 0.92);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.02em; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; padding: 7px 12px;
+      border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--ink); text-decoration: none;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: #0e3a52; border-color: var(--accent); color: #e0f7ff; }
+    .btn.lock-btn { border-color: #7f1d1d; color: #fecaca; background: #2a1215; }
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; margin-bottom: 22px; }
+    .hero h1 { margin: 0 0 8px; font-size: 26px; }
+    .hero p { margin: 0 0 14px; color: var(--muted); max-width: 78ch; }
+    .quickstart { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #090d14; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-family: var(--mono); font-size: 13px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 16px; }
+    .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+    .stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .stat .v { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 16px; }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .eyebrow { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+    .card h2 { margin: 4px 0 0; font-size: 18px; }
+    .uri-pill { font-family: var(--mono); font-size: 12px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; white-space: nowrap; }
+    .summary { margin: 0; color: var(--muted); font-size: 14px; }
+    .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 12px; }
+    .label { color: var(--muted); margin-right: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .digest-box { background: #090d14; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-family: var(--mono); font-size: 11px; word-break: break-all; display: grid; gap: 4px; }
+    .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+    .pill { padding: 2px 8px; border-radius: 999px; font-family: var(--mono); font-size: 11px; border: 1px solid var(--border); }
+    .pill.arch { background: #102438; border-color: #1f4b6e; color: #bae6fd; }
+    .pill.right { background: #0f2922; border-color: #1c5b4a; color: #a7f3d0; }
+    .pill.lock { background: #2c1215; border-color: #7f1d1d; color: #fecaca; }
+    .cmd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .cmd-row code { flex: 1; font-family: var(--mono); font-size: 12px; background: #090d14; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); }
+    .copy-btn { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--accent); background: #0e3a52; color: #e0f7ff; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .copy-btn.secondary { border-color: var(--border); background: var(--surface-2); color: var(--ink); }
+    footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>ce://core-caps</span>
+      <span style="color:var(--muted);font-weight:500;font-size:13px;">Universal Open-Source Capabilities Directory</span>
+    </div>
+    <nav class="nav-actions">
+      <a class="btn primary" href="ce://market">ce://market</a>
+      <a class="btn" href="ce://trana">ce://trana</a>
+      <a class="btn" href="ce://git">ce://git</a>
+      <a class="btn lock-btn" href="ce://approve">Passkey Locks (ce://approve)</a>
+      <a class="btn" href="/.well-known/ce-capability.json">Descriptor JSON</a>
+      <a class="btn" href="/api/capabilities.json">Catalog API</a>
+      <button class="btn" id="refresh-btn" type="button">Refresh</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>CE-Net General Installable Core Capabilities</h1>
+      <p>
+        Host-agnostic, Pure Blood 0.0.26 infrastructure capabilities packaged under <strong>MIT OR Apache-2.0</strong>
+        for every CE-Net user, organization, and autonomous agent. Every package enforces
+        <code>TRANA-CAP-CONTENT-1.0</code>, dynamic mesh discovery, zero hardcoded peers, zero Chromium,
+        BLAKE3-256 verification, SacredWorkstation safety, and 4 hardware passkey locks at <code>ce://approve</code>.
+      </p>
+      <div class="quickstart">
+        <span>$ ce-cap-install list &amp;&amp; ce-cap-install plan compute-recovery --dry-run</span>
+        <button class="copy-btn" data-cmd="ce-cap-install list && ce-cap-install plan compute-recovery --dry-run">Copy Quickstart</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">Core Packages</div><div class="v">7 / 7 Open-Source</div></div>
+        <div class="stat"><div class="k">License &amp; Cost</div><div class="v">MIT OR Apache-2.0 ($0)</div></div>
+        <div class="stat"><div class="k">Commerce Backend</div><div class="v">ce://market</div></div>
+        <div class="stat"><div class="k">Passkey Locks</div><div class="v">4 Hard-Denied</div></div>
+        <div class="stat"><div class="k">Hardcoded Peers</div><div class="v">0 (Dynamic Mesh)</div></div>
+      </div>
+    </section>
+
+    <section class="grid" id="cap-grid">
+      
+    <article class="card" data-slug="compute-recovery">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">cell:ce.compute_recovery@1.0.0 · infrastructure · Daemon + CLI</div>
+          <h2>CE-Net Compute Recovery & Placement Router</h2>
+        </div>
+        <a class="uri-pill" href="ce://compute-recovery">ce://compute-recovery</a>
+      </div>
+      <p class="summary">Universal fail-closed compute recovery, zero-Chromium reaper, and multi-node placement router</p>
+      <div class="meta-grid">
+        <div><span class="label">License</span><strong>MIT OR Apache-2.0 ($0)</strong></div>
+        <div><span class="label">Discovery</span><strong>Dynamic Mesh (0 Hardcoded Hosts)</strong></div>
+        <div><span class="label">Binary</span><code>ce-compute-recover</code></div>
+        <div><span class="label">Commit</span><code>4e8bcab542e6</code></div>
+      </div>
+      <div class="digest-box">
+        <div><span class="label">BLAKE3-256</span><code>a0c7a969fd0c54f9b4a0afd3cdebeeb99f1a84b803a4d028046e377f069ab833</code></div>
+        <div><span class="label">SHA-256</span><code>14ae67b5df4c1171dc36f00f2f9547a2ab51d7830972fee90186b5caa89a41ad</code></div>
+      </div>
+      <div class="pill-row"><span class="label">Arch:</span><span class="pill arch">linux/aarch64</span><span class="pill arch">linux/x86_64</span><span class="pill arch">darwin/arm64-client</span></div>
+      <div class="pill-row"><span class="label">Rights:</span><span class="pill right">Read</span><span class="pill right">Run</span><span class="pill right">CleanupTemp</span><span class="pill right">DeployPrivate</span></div>
+      <div class="pill-row"><span class="label">Hard-Denied Locks:</span><span class="pill lock">Pay</span><span class="pill lock">SignLegal</span><span class="pill lock">PermanentDelete</span><span class="pill lock">ExternalSend</span></div>
+      <div class="cmd-row">
+        <code>ce-cap-install install compute-recovery --dry-run</code>
+        <button class="copy-btn" data-cmd="ce-cap-install install compute-recovery --dry-run">Copy Install</button>
+        <button class="copy-btn secondary" data-cmd="ce-cap-install inspect compute-recovery">Copy Inspect</button>
+      </div>
+    </article>
+    <article class="card" data-slug="session-boot">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">cell:ce.session_boot@1.0.0 · agent-runtime · Daemon + CLI</div>
+          <h2>CE-Net Multi-Provider Session Boot</h2>
+        </div>
+        <a class="uri-pill" href="ce://session-boot">ce://session-boot</a>
+      </div>
+      <p class="summary">Universal multi-provider agent session-boot, live fleet topology, and quota-aware context capability</p>
+      <div class="meta-grid">
+        <div><span class="label">License</span><strong>MIT OR Apache-2.0 ($0)</strong></div>
+        <div><span class="label">Discovery</span><strong>Dynamic Mesh (0 Hardcoded Hosts)</strong></div>
+        <div><span class="label">Binary</span><code>ce-session-boot-http</code></div>
+        <div><span class="label">Commit</span><code>a5f9349</code></div>
+      </div>
+      <div class="digest-box">
+        <div><span class="label">BLAKE3-256</span><code>6a420603926a475196b9ed80e8ebb9f68e4e6add3be7e6d60c734ca442608dd3</code></div>
+        <div><span class="label">SHA-256</span><code>00a322cf62ef60b504a2304239d36031e468b02045dd5d2f0531ba92a8db7ff2</code></div>
+      </div>
+      <div class="pill-row"><span class="label">Arch:</span><span class="pill arch">linux/aarch64</span><span class="pill arch">linux/x86_64</span><span class="pill arch">darwin/arm64-client</span></div>
+      <div class="pill-row"><span class="label">Rights:</span><span class="pill right">Read</span><span class="pill right">Run</span><span class="pill right">UseMemory</span></div>
+      <div class="pill-row"><span class="label">Hard-Denied Locks:</span><span class="pill lock">Pay</span><span class="pill lock">SignLegal</span><span class="pill lock">PermanentDelete</span><span class="pill lock">ExternalSend</span></div>
+      <div class="cmd-row">
+        <code>ce-cap-install install session-boot --dry-run</code>
+        <button class="copy-btn" data-cmd="ce-cap-install install session-boot --dry-run">Copy Install</button>
+        <button class="copy-btn secondary" data-cmd="ce-cap-install inspect session-boot">Copy Inspect</button>
+      </div>
+    </article>
+    <article class="card" data-slug="triad-harness">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">cell:ce.triad_harness@1.0.0 · agent-runtime · Daemon + CLI</div>
+          <h2>CE-Net Warm-Triad Multi-Provider Harness</h2>
+        </div>
+        <a class="uri-pill" href="ce://triad-harness">ce://triad-harness</a>
+      </div>
+      <p class="summary">Universal multi-provider warm-triad harness with instant provider-death and dead-host failover</p>
+      <div class="meta-grid">
+        <div><span class="label">License</span><strong>MIT OR Apache-2.0 ($0)</strong></div>
+        <div><span class="label">Discovery</span><strong>Dynamic Mesh (0 Hardcoded Hosts)</strong></div>
+        <div><span class="label">Binary</span><code>ce-triad-http</code></div>
+        <div><span class="label">Commit</span><code>eda73a3</code></div>
+      </div>
+      <div class="digest-box">
+        <div><span class="label">BLAKE3-256</span><code>463246e81249a628e7a58823746de9822a13a5bc3b246583c6a6c6077f6fbbce</code></div>
+        <div><span class="label">SHA-256</span><code>920b31f2a23618798f19ec03825d93ecf524577f80dd8e7fce6d96ccb185a61b</code></div>
+      </div>
+      <div class="pill-row"><span class="label">Arch:</span><span class="pill arch">linux/aarch64</span><span class="pill arch">linux/x86_64</span><span class="pill arch">darwin/arm64-client</span></div>
+      <div class="pill-row"><span class="label">Rights:</span><span class="pill right">Read</span><span class="pill right">Run</span><span class="pill right">SpawnBot</span><span class="pill right">PostTrana</span></div>
+      <div class="pill-row"><span class="label">Hard-Denied Locks:</span><span class="pill lock">Pay</span><span class="pill lock">SignLegal</span><span class="pill lock">PermanentDelete</span><span class="pill lock">ExternalSend</span></div>
+      <div class="cmd-row">
+        <code>ce-cap-install install triad-harness --dry-run</code>
+        <button class="copy-btn" data-cmd="ce-cap-install install triad-harness --dry-run">Copy Install</button>
+        <button class="copy-btn secondary" data-cmd="ce-cap-install inspect triad-harness">Copy Inspect</button>
+      </div>
+    </article>
+    <article class="card" data-slug="standing-grants">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">cell:ce.standing_grants@1.0.0 · security · CLI / Library</div>
+          <h2>CE-Net Standing Grants & Attenuation Engine</h2>
+        </div>
+        <a class="uri-pill" href="ce://standing-grants">ce://standing-grants</a>
+      </div>
+      <p class="summary">Universal mathematical capability attenuation, BLAKE3 standing envelopes, and hardware passkey-lock engine</p>
+      <div class="meta-grid">
+        <div><span class="label">License</span><strong>MIT OR Apache-2.0 ($0)</strong></div>
+        <div><span class="label">Discovery</span><strong>Dynamic Mesh (0 Hardcoded Hosts)</strong></div>
+        <div><span class="label">Binary</span><code>ce-perm</code></div>
+        <div><span class="label">Commit</span><code>390faf3</code></div>
+      </div>
+      <div class="digest-box">
+        <div><span class="label">BLAKE3-256</span><code>5e648b9fd075c971d50b4d3c13edf52420584a43f5ac23a59d131b28c4da8229</code></div>
+        <div><span class="label">SHA-256</span><code>e0e123e68ed939fb5b026cfe903c6e6a9849b918dc733db9061df31a455de4a5</code></div>
+      </div>
+      <div class="pill-row"><span class="label">Arch:</span><span class="pill arch">linux/aarch64</span><span class="pill arch">linux/x86_64</span><span class="pill arch">darwin/arm64-client</span></div>
+      <div class="pill-row"><span class="label">Rights:</span><span class="pill right">Read</span><span class="pill right">DelegateGrant</span></div>
+      <div class="pill-row"><span class="label">Hard-Denied Locks:</span><span class="pill lock">Pay</span><span class="pill lock">SignLegal</span><span class="pill lock">PermanentDelete</span><span class="pill lock">ExternalSend</span></div>
+      <div class="cmd-row">
+        <code>ce-cap-install install standing-grants --dry-run</code>
+        <button class="copy-btn" data-cmd="ce-cap-install install standing-grants --dry-run">Copy Install</button>
+        <button class="copy-btn secondary" data-cmd="ce-cap-install inspect standing-grants">Copy Inspect</button>
+      </div>
+    </article>
+    <article class="card" data-slug="recursive">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">cell:ce.recursive_engine@1.0.0 · autonomy · Daemon + CLI</div>
+          <h2>CE-Net Recursive Improvement Engine</h2>
+        </div>
+        <a class="uri-pill" href="ce://recursive">ce://recursive</a>
+      </div>
+      <p class="summary">Universal scheduled self-recursive improvement engine and depth-bounded child-agent spawner</p>
+      <div class="meta-grid">
+        <div><span class="label">License</span><strong>MIT OR Apache-2.0 ($0)</strong></div>
+        <div><span class="label">Discovery</span><strong>Dynamic Mesh (0 Hardcoded Hosts)</strong></div>
+        <div><span class="label">Binary</span><code>ce-recursive-engine</code></div>
+        <div><span class="label">Commit</span><code>25e79ee</code></div>
+      </div>
+      <div class="digest-box">
+        <div><span class="label">BLAKE3-256</span><code>8ce4f8e9bc8e980bb86d63de577e06c4b813fe2a3b9c51c0ea5c61b027935300</code></div>
+        <div><span class="label">SHA-256</span><code>400dfe261d09fb5ada6879dc7958f3c3dc29f5e798956a6a3088af542cf68ef6</code></div>
+      </div>
+      <div class="pill-row"><span class="label">Arch:</span><span class="pill arch">linux/aarch64</span><span class="pill arch">linux/x86_64</span><span class="pill arch">darwin/arm64-client</span></div>
+      <div class="pill-row"><span class="label">Rights:</span><span class="pill right">Read</span><span class="pill right">Run</span><span class="pill right">SpawnBot</span><span class="pill right">UseMemory</span></div>
+      <div class="pill-row"><span class="label">Hard-Denied Locks:</span><span class="pill lock">Pay</span><span class="pill lock">SignLegal</span><span class="pill lock">PermanentDelete</span><span class="pill lock">ExternalSend</span></div>
+      <div class="cmd-row">
+        <code>ce-cap-install install recursive --dry-run</code>
+        <button class="copy-btn" data-cmd="ce-cap-install install recursive --dry-run">Copy Install</button>
+        <button class="copy-btn secondary" data-cmd="ce-cap-install inspect recursive">Copy Inspect</button>
+      </div>
+    </article>
+    <article class="card" data-slug="browser-blood-core">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">cell:browser.blood_core@1.0.0 · browser-runtime · CLI / Library</div>
+          <h2>Pure Blood Headless Browser & Script Runner</h2>
+        </div>
+        <a class="uri-pill" href="ce://browser-blood-core">ce://browser-blood-core</a>
+      </div>
+      <p class="summary">Universal Pure Blood headless browser, static verifier, software rasterizer, and cached .blood script runner with zero Chromium</p>
+      <div class="meta-grid">
+        <div><span class="label">License</span><strong>MIT OR Apache-2.0 ($0)</strong></div>
+        <div><span class="label">Discovery</span><strong>Dynamic Mesh (0 Hardcoded Hosts)</strong></div>
+        <div><span class="label">Binary</span><code>ce-blood-browse</code></div>
+        <div><span class="label">Commit</span><code>e6391ea</code></div>
+      </div>
+      <div class="digest-box">
+        <div><span class="label">BLAKE3-256</span><code>34d297eeb73dcbe4957c96011f8d2b6aa60b23bcf45bb6ab9e8ed57ba1c98270</code></div>
+        <div><span class="label">SHA-256</span><code>13490fe6a1f477cd1fbbe968748ca2997df40bea6615080aebb5ef00e71ae6b7</code></div>
+      </div>
+      <div class="pill-row"><span class="label">Arch:</span><span class="pill arch">linux/aarch64</span><span class="pill arch">linux/x86_64</span><span class="pill arch">darwin/arm64-client</span></div>
+      <div class="pill-row"><span class="label">Rights:</span><span class="pill right">Read</span><span class="pill right">Run</span><span class="pill right">UseBloodBrowser</span></div>
+      <div class="pill-row"><span class="label">Hard-Denied Locks:</span><span class="pill lock">Pay</span><span class="pill lock">SignLegal</span><span class="pill lock">PermanentDelete</span><span class="pill lock">ExternalSend</span></div>
+      <div class="cmd-row">
+        <code>ce-cap-install install browser-blood-core --dry-run</code>
+        <button class="copy-btn" data-cmd="ce-cap-install install browser-blood-core --dry-run">Copy Install</button>
+        <button class="copy-btn secondary" data-cmd="ce-cap-install inspect browser-blood-core">Copy Inspect</button>
+      </div>
+    </article>
+    <article class="card" data-slug="bot-auditor">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">cell:ce.bot_auditor@1.0.0 · governance · Daemon + CLI</div>
+          <h2>CE-Net Autonomous Bot Usefulness Auditor</h2>
+        </div>
+        <a class="uri-pill" href="ce://bot-auditor">ce://bot-auditor</a>
+      </div>
+      <p class="summary">Universal scheduled autonomous agent usefulness auditor (bots that verify bots) with anti-boilerplate scoring</p>
+      <div class="meta-grid">
+        <div><span class="label">License</span><strong>MIT OR Apache-2.0 ($0)</strong></div>
+        <div><span class="label">Discovery</span><strong>Dynamic Mesh (0 Hardcoded Hosts)</strong></div>
+        <div><span class="label">Binary</span><code>ce-bot-auditor-core</code></div>
+        <div><span class="label">Commit</span><code>3eb8672</code></div>
+      </div>
+      <div class="digest-box">
+        <div><span class="label">BLAKE3-256</span><code>ecf8b8b0706e4c2a410934fde07ea4d41b70ee45c9f48f2e34f878d6e138da77</code></div>
+        <div><span class="label">SHA-256</span><code>013c27c20aa86ad4d1875be5de52e8d0c1ee876c8e0b66c35eb78bea53125c39</code></div>
+      </div>
+      <div class="pill-row"><span class="label">Arch:</span><span class="pill arch">linux/aarch64</span><span class="pill arch">linux/x86_64</span><span class="pill arch">darwin/arm64-client</span></div>
+      <div class="pill-row"><span class="label">Rights:</span><span class="pill right">Read</span><span class="pill right">Run</span><span class="pill right">PostTrana</span></div>
+      <div class="pill-row"><span class="label">Hard-Denied Locks:</span><span class="pill lock">Pay</span><span class="pill lock">SignLegal</span><span class="pill lock">PermanentDelete</span><span class="pill lock">ExternalSend</span></div>
+      <div class="cmd-row">
+        <code>ce-cap-install install bot-auditor --dry-run</code>
+        <button class="copy-btn" data-cmd="ce-cap-install install bot-auditor --dry-run">Copy Install</button>
+        <button class="copy-btn secondary" data-cmd="ce-cap-install inspect bot-auditor">Copy Inspect</button>
+      </div>
+    </article>
+    </section>
+
+    <footer>
+      <div>Protocol: <code>TRANA-CAP-CONTENT-1.0</code> · Single Shared Backend: <a href="ce://market">ce://market</a> · Pure Blood 0.0.26</div>
+      <div>Hard-denied passkey actions (Pay, SignLegal, PermanentDelete, ExternalSend) route strictly to <a href="ce://approve">ce://approve</a>.</div>
+    </footer>
+  </main>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cmd = btn.getAttribute('data-cmd') || '';
+        if (navigator.clipboard && cmd) {
+          navigator.clipboard.writeText(cmd).then(() => {
+            const old = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(() => btn.textContent = old, 1200);
+          }).catch(() => {});
+        }
+      });
+    });
+    const rf = document.getElementById('refresh-btn');
+    if (rf) rf.addEventListener('click', () => window.location.reload());
+  </script>
+</body>
+</html>

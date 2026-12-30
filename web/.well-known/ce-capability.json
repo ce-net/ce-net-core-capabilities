@@ -1,0 +1,24 @@
+{
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "kind": "trana.content.provider@1",
+  "cell_id": "cell:ce.core_caps@1.0.0",
+  "slug": "core-caps",
+  "name": "CE-Net General Core Capabilities Directory",
+  "version": "1.0.0",
+  "uri": "ce://core-caps",
+  "license": "MIT OR Apache-2.0",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "dynamic_mesh_discovery": true,
+  "zero_personal_hosts": true,
+  "catalog_endpoint": "/api/trana/catalog",
+  "capabilities_endpoint": "/api/capabilities.json",
+  "hard_denied_passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "passkey_approve_uri": "ce://approve",
+  "count": 7
+}

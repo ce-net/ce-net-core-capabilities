@@ -1,0 +1,23 @@
+{
+  "schema": "ce-scope-20/policy@1",
+  "cell_id": "cell:ce.triad_harness@1.0.0",
+  "default_decision": "Deny",
+  "visibility": "PublicOpenSource",
+  "required_rights": [
+    "Read",
+    "Run",
+    "SpawnBot",
+    "PostTrana"
+  ],
+  "hard_denied_passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "passkey_approve_uri": "ce://approve",
+  "sacred_workstation_guard": true,
+  "allow_loopback_proxy_leaks": false,
+  "allow_hardcoded_peers": false,
+  "allow_chromium": false
+}

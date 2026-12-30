@@ -1,0 +1,183 @@
+namespace ce_cap_install
+
+pub const PROTOCOL_VERSION: str = "TRANA-CAP-CONTENT-1.0"
+pub const CAP_KIND: str = "ce.installable.capability@1"
+pub const LICENSE_SPDX: str = "MIT OR Apache-2.0"
+pub const APPROVE_URI: str = "ce://approve"
+
+@derive(std.Json)
+pub struct SecurityReport {
+    pub ok: bool,
+    pub code: str,
+    pub findings: Vec<str>,
+}
+
+pub fn blake3_hex_bytes(data: [u8]) -> str {
+    std.enc.hex_32(std.hash.blake3(data))
+}
+
+pub fn blake3_hex_str(text: str) -> str {
+    std.enc.hex_32(std.hash.blake3(std.bytes.of_str(text)))
+}
+
+pub fn is_valid_hex64(s: str) -> bool {
+    if s.len() != 64 { return false }
+    for i in 0..64 {
+        let b = s.byte(i)
+        let is_digit = b >= 48 && b <= 57
+        let is_lower = b >= 97 && b <= 102
+        if !is_digit && !is_lower { return false }
+    }
+    true
+}
+
+pub fn verify_blake3_bytes(data: [u8], expected_hex: str) -> bool {
+    if !is_valid_hex64(expected_hex) { return false }
+    let actual = blake3_hex_bytes(data)
+    constant_time_eq(actual, expected_hex)
+}
+
+pub fn constant_time_eq(a: str, b: str) -> bool {
+    if a.len() != b.len() { return false }
+    let diff: u8 = 0
+    for i in 0..a.len() {
+        diff = diff | (a.byte(i) ^ b.byte(i))
+    }
+    diff == 0
+}
+
+pub fn is_valid_slug(slug: str) -> bool {
+    let n = slug.len()
+    if n < 3 || n > 40 { return false }
+    let first = slug.byte(0)
+    if first < 97 || first > 122 { return false }
+    let last = slug.byte(n - 1)
+    if last == 45 { return false }
+    let prev_dash = false
+    for i in 0..n {
+        let b = slug.byte(i)
+        let is_lower = b >= 97 && b <= 122
+        let is_digit = b >= 48 && b <= 57
+        let is_dash = b == 45
+        if !is_lower && !is_digit && !is_dash { return false }
+        if is_dash && prev_dash { return false }
+        prev_dash = is_dash
+    }
+    true
+}
+
+pub fn is_pure_ce_uri(uri: str) -> bool {
+    if !uri.starts_with("ce://") { return false }
+    if uri.len() <= 5 { return false }
+    if uri.contains("..") { return false }
+    if uri.contains("@") { return false }
+    if uri.contains(" ") { return false }
+    if uri.contains("\\") { return false }
+    if uri.contains("http://") || uri.contains("https://") { return false }
+    true
+}
+
+pub fn is_passkey_locked_right(right: str) -> bool {
+    let r = right.trim()
+    r == "Pay"
+        || r == "SignLegal"
+        || r == "PermanentDelete"
+        || r == "ExternalSend"
+        || r.starts_with("Pay:")
+        || r.starts_with("SignLegal:")
+        || r.starts_with("PermanentDelete:")
+        || r.starts_with("ExternalSend:")
+}
+
+pub fn check_passkey_locks(required_rights: Vec<str>, hard_denied_locks: Vec<str>, passkey_uri: str) -> Vec<str> {
+    let errs: Vec<str> = []
+    for i in 0..required_rights.len() {
+        let r = required_rights[i]
+        if is_passkey_locked_right(r) {
+            errs.push("PasskeyLockViolation: auto-granting passkey-locked right '$r' is forbidden")
+        }
+    }
+    if passkey_uri != APPROVE_URI {
+        errs.push("PasskeyLockViolation: passkey_approve_uri must be ce://approve")
+    }
+    let has_pay = false
+    let has_sign = false
+    let has_del = false
+    let has_send = false
+    for i in 0..hard_denied_locks.len() {
+        let lk = hard_denied_locks[i]
+        if lk == "Pay" { has_pay = true }
+        if lk == "SignLegal" { has_sign = true }
+        if lk == "PermanentDelete" { has_del = true }
+        if lk == "ExternalSend" { has_send = true }
+    }
+    if !has_pay || !has_sign || !has_del || !has_send {
+        errs.push("PasskeyLockViolation: all 4 hard-denied passkey locks (Pay, SignLegal, PermanentDelete, ExternalSend) must be declared")
+    }
+    errs
+}
+
+priv fn has_private_ipv4_literal(text: str) -> bool {
+    let lb = "127."
+    let p1 = "${lb}0.0.1"
+    if text.contains(p1) { return true }
+    if text.contains("0.0.0.0:") { return true }
+    if text.contains("192.168.") { return true }
+    if text.contains("10.77.") { return true }
+    if text.contains("100.98.") || text.contains("100.120.") || text.contains("100.122.") || text.contains("100.80.") {
+        return true
+    }
+    false
+}
+
+priv fn has_loopback_proxy_leak(text: str) -> bool {
+    if text.contains("http://localhost:") && text.contains("/ce/") { return true }
+    let lb = "http://127."
+    if text.contains(lb) { return true }
+    if text.contains("http://[::1]") { return true }
+    if text.contains("javascript:") { return true }
+    if text.contains("file://") { return true }
+    false
+}
+
+priv fn has_personal_host_or_path_leak(text: str) -> bool {
+    if text.contains("/Users/") || text.contains("/home/") { return true }
+    if text.contains("@gmail.com") || text.contains("@icloud.com") || text.contains("@proton.me") { return true }
+    if text.contains("-desk\"") || text.contains("-ops-1") || text.contains(".local\"") { return true }
+    if text.contains("macbook\"") || text.contains("ssh ") { return true }
+    false
+}
+
+priv fn has_secret_leak(text: str) -> bool {
+    let pem = "-----BEGIN "
+    let pkey = "PRIVATE KEY-----"
+    if text.contains("${pem}${pkey}") { return true }
+    let aws_p = "AK"
+    if text.contains("${aws_p}IA") { return true }
+    let gh_p = "gh"
+    if text.contains("${gh_p}p_") || text.contains("github_pat_") { return true }
+    let sk_p = "sk"
+    if text.contains("${sk_p}-ant-") || text.contains("${sk_p}-proj-") { return true }
+    if text.contains("Bearer eyJ") { return true }
+    if text.contains(".env\"") || text.contains("password=") || text.contains("api_key=") { return true }
+    false
+}
+
+pub fn scan_text_generality(text: str) -> SecurityReport {
+    let findings: Vec<str> = []
+    if has_loopback_proxy_leak(text) {
+        findings.push("LoopbackLeak: loopback router proxy or unsafe URI scheme detected")
+    }
+    if has_private_ipv4_literal(text) {
+        findings.push("StaticIpLeak: hardcoded private/loopback IPv4 address detected; use dynamic_mesh_discovery")
+    }
+    if has_personal_host_or_path_leak(text) {
+        findings.push("PersonalHostLeak: hardcoded personal hostname, home path, or email detected")
+    }
+    if has_secret_leak(text) {
+        findings.push("SecretLeak: credential, key, or secret pattern detected")
+    }
+    let ok = findings.len() == 0
+    let code = if ok { "PASS" } else { "FAIL_CLOSED" }
+    SecurityReport { ok: ok, code: code, findings: findings }
+}

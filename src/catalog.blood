@@ -1,0 +1,367 @@
+namespace ce_cap_install
+
+@derive(std.Json)
+pub struct CapabilityDescriptor {
+    pub protocol: str,
+    pub kind: str,
+    pub cell_id: str,
+    pub slug: str,
+    pub name: str,
+    pub version: str,
+    pub summary: str,
+    pub uri: str,
+    pub license: str,
+    pub market_backend: str,
+    pub single_shared_market_backend: bool,
+    pub price_minor: u64,
+    pub currency: str,
+    pub visibility: str,
+    pub dynamic_mesh_discovery: bool,
+    pub zero_personal_hosts: bool,
+    pub supported_archs: Vec<str>,
+    pub binary_name: str,
+    pub cli_aliases: Vec<str>,
+    pub service_unit: str,
+    pub daemon_capable: bool,
+    pub blake3_digest: str,
+    pub required_rights: Vec<str>,
+    pub hard_denied_passkey_locks: Vec<str>,
+    pub passkey_approve_uri: str,
+}
+
+@derive(std.Json)
+pub struct CatalogEnvelope {
+    pub ok: bool,
+    pub protocol: str,
+    pub license: str,
+    pub market_backend: str,
+    pub count: u64,
+    pub capabilities: Vec<CapabilityDescriptor>,
+}
+
+priv fn standard_archs() -> Vec<str> {
+    let a: Vec<str> = []
+    a.push("linux/aarch64")
+    a.push("linux/x86_64")
+    a.push("darwin/arm64-client")
+    a
+}
+
+priv fn standard_locks() -> Vec<str> {
+    let l: Vec<str> = []
+    l.push("Pay")
+    l.push("SignLegal")
+    l.push("PermanentDelete")
+    l.push("ExternalSend")
+    l
+}
+
+pub fn builtin_catalog() -> Vec<CapabilityDescriptor> {
+    let items: Vec<CapabilityDescriptor> = []
+
+    let r1: Vec<str> = []
+    r1.push("Read")
+    r1.push("Run")
+    r1.push("CleanupTemp")
+    r1.push("DeployPrivate")
+    let a1: Vec<str> = []
+    a1.push("ce-compute-recover")
+    a1.push("ce-compute-recovery-http")
+    items.push(CapabilityDescriptor {
+        protocol: PROTOCOL_VERSION,
+        kind: CAP_KIND,
+        cell_id: "cell:ce.compute_recovery@1.0.0",
+        slug: "compute-recovery",
+        name: "CE-Net Compute Recovery & Placement Router",
+        version: "1.0.0",
+        summary: "Universal fail-closed compute recovery, zero-Chromium reaper, and multi-node placement router",
+        uri: "ce://compute-recovery",
+        license: LICENSE_SPDX,
+        market_backend: "ce://market",
+        single_shared_market_backend: true,
+        price_minor: 0,
+        currency: "USD",
+        visibility: "PublicOpenSource",
+        dynamic_mesh_discovery: true,
+        zero_personal_hosts: true,
+        supported_archs: standard_archs(),
+        binary_name: "ce-compute-recover",
+        cli_aliases: a1,
+        service_unit: "ce-compute-recovery.service",
+        daemon_capable: true,
+        blake3_digest: "a0c7a969fd0c54f9b4a0afd3cdebeeb99f1a84b803a4d028046e377f069ab833",
+        required_rights: r1,
+        hard_denied_passkey_locks: standard_locks(),
+        passkey_approve_uri: APPROVE_URI,
+    })
+
+    let r2: Vec<str> = []
+    r2.push("Read")
+    r2.push("Run")
+    r2.push("UseMemory")
+    let a2: Vec<str> = []
+    a2.push("ce-session-boot")
+    a2.push("ce-session-boot-http")
+    a2.push("ce-session-boot-hook")
+    items.push(CapabilityDescriptor {
+        protocol: PROTOCOL_VERSION,
+        kind: CAP_KIND,
+        cell_id: "cell:ce.session_boot@1.0.0",
+        slug: "session-boot",
+        name: "CE-Net Multi-Provider Session Boot",
+        version: "1.0.0",
+        summary: "Universal multi-provider agent session-boot, live fleet topology, and quota-aware context capability",
+        uri: "ce://session-boot",
+        license: LICENSE_SPDX,
+        market_backend: "ce://market",
+        single_shared_market_backend: true,
+        price_minor: 0,
+        currency: "USD",
+        visibility: "PublicOpenSource",
+        dynamic_mesh_discovery: true,
+        zero_personal_hosts: true,
+        supported_archs: standard_archs(),
+        binary_name: "ce-session-boot-http",
+        cli_aliases: a2,
+        service_unit: "ce-session-boot.service",
+        daemon_capable: true,
+        blake3_digest: "6a420603926a475196b9ed80e8ebb9f68e4e6add3be7e6d60c734ca442608dd3",
+        required_rights: r2,
+        hard_denied_passkey_locks: standard_locks(),
+        passkey_approve_uri: APPROVE_URI,
+    })
+
+    let r3: Vec<str> = []
+    r3.push("Read")
+    r3.push("Run")
+    r3.push("SpawnBot")
+    r3.push("PostTrana")
+    let a3: Vec<str> = []
+    a3.push("ce-triad")
+    a3.push("ce-triad-http")
+    items.push(CapabilityDescriptor {
+        protocol: PROTOCOL_VERSION,
+        kind: CAP_KIND,
+        cell_id: "cell:ce.triad_harness@1.0.0",
+        slug: "triad-harness",
+        name: "CE-Net Warm-Triad Multi-Provider Harness",
+        version: "1.0.0",
+        summary: "Universal multi-provider warm-triad harness with instant provider-death and dead-host failover",
+        uri: "ce://triad-harness",
+        license: LICENSE_SPDX,
+        market_backend: "ce://market",
+        single_shared_market_backend: true,
+        price_minor: 0,
+        currency: "USD",
+        visibility: "PublicOpenSource",
+        dynamic_mesh_discovery: true,
+        zero_personal_hosts: true,
+        supported_archs: standard_archs(),
+        binary_name: "ce-triad-http",
+        cli_aliases: a3,
+        service_unit: "ce-triad-harness.service",
+        daemon_capable: true,
+        blake3_digest: "463246e81249a628e7a58823746de9822a13a5bc3b246583c6a6c6077f6fbbce",
+        required_rights: r3,
+        hard_denied_passkey_locks: standard_locks(),
+        passkey_approve_uri: APPROVE_URI,
+    })
+
+    let r4: Vec<str> = []
+    r4.push("Read")
+    r4.push("DelegateGrant")
+    let a4: Vec<str> = []
+    a4.push("ce-perm")
+    items.push(CapabilityDescriptor {
+        protocol: PROTOCOL_VERSION,
+        kind: CAP_KIND,
+        cell_id: "cell:ce.standing_grants@1.0.0",
+        slug: "standing-grants",
+        name: "CE-Net Standing Grants & Attenuation Engine",
+        version: "1.0.0",
+        summary: "Universal mathematical capability attenuation, BLAKE3 standing envelopes, and hardware passkey-lock engine",
+        uri: "ce://standing-grants",
+        license: LICENSE_SPDX,
+        market_backend: "ce://market",
+        single_shared_market_backend: true,
+        price_minor: 0,
+        currency: "USD",
+        visibility: "PublicOpenSource",
+        dynamic_mesh_discovery: true,
+        zero_personal_hosts: true,
+        supported_archs: standard_archs(),
+        binary_name: "ce-perm",
+        cli_aliases: a4,
+        service_unit: "",
+        daemon_capable: false,
+        blake3_digest: "5e648b9fd075c971d50b4d3c13edf52420584a43f5ac23a59d131b28c4da8229",
+        required_rights: r4,
+        hard_denied_passkey_locks: standard_locks(),
+        passkey_approve_uri: APPROVE_URI,
+    })
+
+    let r5: Vec<str> = []
+    r5.push("Read")
+    r5.push("Run")
+    r5.push("SpawnBot")
+    r5.push("UseMemory")
+    let a5: Vec<str> = []
+    a5.push("ce-recursive-engine")
+    items.push(CapabilityDescriptor {
+        protocol: PROTOCOL_VERSION,
+        kind: CAP_KIND,
+        cell_id: "cell:ce.recursive_engine@1.0.0",
+        slug: "recursive",
+        name: "CE-Net Recursive Improvement Engine",
+        version: "1.0.0",
+        summary: "Universal scheduled self-recursive improvement engine and depth-bounded child-agent spawner",
+        uri: "ce://recursive",
+        license: LICENSE_SPDX,
+        market_backend: "ce://market",
+        single_shared_market_backend: true,
+        price_minor: 0,
+        currency: "USD",
+        visibility: "PublicOpenSource",
+        dynamic_mesh_discovery: true,
+        zero_personal_hosts: true,
+        supported_archs: standard_archs(),
+        binary_name: "ce-recursive-engine",
+        cli_aliases: a5,
+        service_unit: "ce-recursive-engine.service",
+        daemon_capable: true,
+        blake3_digest: "8ce4f8e9bc8e980bb86d63de577e06c4b813fe2a3b9c51c0ea5c61b027935300",
+        required_rights: r5,
+        hard_denied_passkey_locks: standard_locks(),
+        passkey_approve_uri: APPROVE_URI,
+    })
+
+    let r6: Vec<str> = []
+    r6.push("Read")
+    r6.push("Run")
+    r6.push("UseBloodBrowser")
+    let a6: Vec<str> = []
+    a6.push("ce-blood-browse")
+    a6.push("ce-blood-run")
+    items.push(CapabilityDescriptor {
+        protocol: PROTOCOL_VERSION,
+        kind: CAP_KIND,
+        cell_id: "cell:browser.blood_core@1.0.0",
+        slug: "browser-blood-core",
+        name: "Pure Blood Headless Browser & Script Runner",
+        version: "1.0.0",
+        summary: "Universal Pure Blood headless browser, static verifier, software rasterizer, and cached .blood script runner with zero Chromium",
+        uri: "ce://browser-blood-core",
+        license: LICENSE_SPDX,
+        market_backend: "ce://market",
+        single_shared_market_backend: true,
+        price_minor: 0,
+        currency: "USD",
+        visibility: "PublicOpenSource",
+        dynamic_mesh_discovery: true,
+        zero_personal_hosts: true,
+        supported_archs: standard_archs(),
+        binary_name: "ce-blood-browse",
+        cli_aliases: a6,
+        service_unit: "",
+        daemon_capable: false,
+        blake3_digest: "34d297eeb73dcbe4957c96011f8d2b6aa60b23bcf45bb6ab9e8ed57ba1c98270",
+        required_rights: r6,
+        hard_denied_passkey_locks: standard_locks(),
+        passkey_approve_uri: APPROVE_URI,
+    })
+
+    let r7: Vec<str> = []
+    r7.push("Read")
+    r7.push("Run")
+    r7.push("PostTrana")
+    let a7: Vec<str> = []
+    a7.push("ce-bot-auditor")
+    a7.push("ce-bot-auditor-core")
+    items.push(CapabilityDescriptor {
+        protocol: PROTOCOL_VERSION,
+        kind: CAP_KIND,
+        cell_id: "cell:ce.bot_auditor@1.0.0",
+        slug: "bot-auditor",
+        name: "CE-Net Autonomous Bot Usefulness Auditor",
+        version: "1.0.0",
+        summary: "Universal scheduled autonomous agent usefulness auditor (bots that verify bots) with anti-boilerplate scoring",
+        uri: "ce://bot-auditor",
+        license: LICENSE_SPDX,
+        market_backend: "ce://market",
+        single_shared_market_backend: true,
+        price_minor: 0,
+        currency: "USD",
+        visibility: "PublicOpenSource",
+        dynamic_mesh_discovery: true,
+        zero_personal_hosts: true,
+        supported_archs: standard_archs(),
+        binary_name: "ce-bot-auditor-core",
+        cli_aliases: a7,
+        service_unit: "ce-bot-auditor.service",
+        daemon_capable: true,
+        blake3_digest: "ecf8b8b0706e4c2a410934fde07ea4d41b70ee45c9f48f2e34f878d6e138da77",
+        required_rights: r7,
+        hard_denied_passkey_locks: standard_locks(),
+        passkey_approve_uri: APPROVE_URI,
+    })
+
+    items
+}
+
+pub fn find_by_slug(slug: str) -> Option<CapabilityDescriptor> {
+    let items = builtin_catalog()
+    for i in 0..items.len() {
+        let item = items[i]
+        if item.slug == slug {
+            return .Some(item.clone())
+        }
+    }
+    .None
+}
+
+pub fn validate_descriptor(desc: CapabilityDescriptor) -> SecurityReport {
+    let findings: Vec<str> = []
+
+    if desc.protocol != PROTOCOL_VERSION {
+        findings.push("InvalidProtocol: expected TRANA-CAP-CONTENT-1.0")
+    }
+    if desc.kind != CAP_KIND {
+        findings.push("InvalidKind: expected ce.installable.capability@1")
+    }
+    if desc.license != LICENSE_SPDX {
+        findings.push("InvalidLicense: expected MIT OR Apache-2.0")
+    }
+    if !is_valid_slug(desc.slug) {
+        findings.push("InvalidSlug: slug must be lowercase kebab-case 3..40 chars")
+    }
+    if !is_pure_ce_uri(desc.uri) {
+        findings.push("UnsafeUri: uri must be pure ce://<slug> without traversal or HTTP scheme")
+    }
+    if desc.market_backend != "ce://market" || !desc.single_shared_market_backend {
+        findings.push("MarketBackendViolation: must wire into single shared ce://market backend")
+    }
+    if !desc.dynamic_mesh_discovery {
+        findings.push("StaticPeersDenied: dynamic_mesh_discovery must be true")
+    }
+    if !desc.zero_personal_hosts {
+        findings.push("PersonalHostFlagDenied: zero_personal_hosts must be true")
+    }
+    if !is_valid_hex64(desc.blake3_digest) {
+        findings.push("InvalidDigest: blake3_digest must be 64 lowercase hex characters")
+    }
+
+    let lock_errs = check_passkey_locks(desc.required_rights, desc.hard_denied_passkey_locks, desc.passkey_approve_uri)
+    for i in 0..lock_errs.len() {
+        findings.push(lock_errs[i].clone())
+    }
+
+    let encoded = std.json.encode(desc)
+    let text_scan = scan_text_generality(encoded)
+    for i in 0..text_scan.findings.len() {
+        findings.push(text_scan.findings[i].clone())
+    }
+
+    let ok = findings.len() == 0
+    let code = if ok { "PASS" } else { "FAIL_CLOSED" }
+    SecurityReport { ok: ok, code: code, findings: findings }
+}

@@ -1,0 +1,229 @@
+namespace ce_cap_install
+
+priv fn out(s: str, code: u8) -> u8 needs { std.sys.Stdio } {
+    std.sys.Stdio.write_out("$s\n") catch { std.sys.IoError { .. } => return 2 }
+    code
+}
+
+priv fn has_flag(args: Vec<str>, flag: str) -> bool {
+    for i in 0..args.len() {
+        if args[i] == flag { return true }
+    }
+    false
+}
+
+priv fn flag_val(args: Vec<str>, flag: str, fallback: str) -> str {
+    let n = args.len()
+    for i in 0..n {
+        if args[i] == flag && (i + 1) < n {
+            return args[i + 1].clone()
+        }
+    }
+    fallback.clone()
+}
+
+priv fn detect_host(args: Vec<str>) -> HostProfile needs { std.sys.Env, std.sys.Process } {
+    let os_val = flag_val(args, "--os", "")
+    let arch_val = flag_val(args, "--arch", "")
+    let role_val = flag_val(args, "--role", "")
+
+    if os_val.len() == 0 {
+        let res: Option<std.sys.Output> = try std.sys.Process.run(std.sys.shell_command("uname -s"))
+        let s = match res {
+            .Some(u) => u.stdout.trim(),
+            .None => "Linux",
+        }
+        os_val = if s == "Darwin" { "darwin" } else { "linux" }
+    }
+
+    if arch_val.len() == 0 {
+        let res: Option<std.sys.Output> = try std.sys.Process.run(std.sys.shell_command("uname -m"))
+        let a = match res {
+            .Some(m) => m.stdout.trim(),
+            .None => "aarch64",
+        }
+        arch_val = if a == "arm64" { "arm64" } else if a == "aarch64" { "aarch64" } else { "x86_64" }
+    }
+
+    let env_sacred = std.sys.Env.var("CE_SACRED_WORKSTATION") ?? ""
+    let is_sacred = os_val == "darwin" || env_sacred == "1" || role_val == "workstation"
+    let role = if role_val.len() > 0 {
+        role_val.clone()
+    } else if is_sacred {
+        "workstation"
+    } else {
+        "worker"
+    }
+
+    HostProfile {
+        os: os_val,
+        arch: arch_val,
+        role: role,
+        sacred_workstation: is_sacred,
+        free_disk_mb: 16384,
+        load_pct: 25,
+    }
+}
+
+priv fn cmd_list(args: Vec<str>) -> u8 needs { std.sys.Stdio } {
+    let items = builtin_catalog()
+    if has_flag(args, "--json") {
+        let env = CatalogEnvelope {
+            ok: true,
+            protocol: PROTOCOL_VERSION,
+            license: LICENSE_SPDX,
+            market_backend: "ce://market",
+            count: items.len(),
+            capabilities: items,
+        }
+        return out(std.json.encode(env), 0)
+    }
+    let buf = "CE-Net General Installable Capabilities (MIT OR Apache-2.0 | backend: ce://market)\n"
+    buf.push("--------------------------------------------------------------------------------\n")
+    for i in 0..items.len() {
+        let c = items[i]
+        buf.push("${c.slug}  |  ${c.uri}  |  ${c.cell_id}  |  ${c.summary}\n")
+    }
+    buf.push("--------------------------------------------------------------------------------\n")
+    buf.push("Inspect: ce-cap-install inspect <slug>   Plan: ce-cap-install plan <slug>\n")
+    buf.push("Install: ce-cap-install install <slug> --dry-run")
+    out(buf, 0)
+}
+
+priv fn cmd_inspect(args: Vec<str>) -> u8 needs { std.sys.Stdio } {
+    if args.len() < 2 {
+        return out("{\"ok\":false,\"error\":\"usage: ce-cap-install inspect <slug> [--json]\"}", 2)
+    }
+    let slug = args[1].clone()
+    let .Some(desc) = find_by_slug(slug) else {
+        return out("{\"ok\":false,\"error\":\"capability_not_found\",\"slug\":\"$slug\"}", 1)
+    }
+    let sec = validate_descriptor(desc)
+    if !sec.ok {
+        return out(std.json.encode(sec), 3)
+    }
+    if has_flag(args, "--json") {
+        return out(std.json.encode(desc), 0)
+    }
+    let archs = std.text.join(desc.supported_archs, ", ")
+    let rights = std.text.join(desc.required_rights, ", ")
+    let locks = std.text.join(desc.hard_denied_passkey_locks, ", ")
+    let msg = "Capability      : ${desc.name} (${desc.slug})\n"
+    msg.push("Cell ID         : ${desc.cell_id}\n")
+    msg.push("Pure URI        : ${desc.uri}\n")
+    msg.push("Protocol / Kind : ${desc.protocol} / ${desc.kind}\n")
+    msg.push("License / Price : ${desc.license} ($0 ${desc.currency}, ${desc.visibility})\n")
+    msg.push("Market Backend  : ${desc.market_backend}\n")
+    msg.push("Architectures   : $archs\n")
+    msg.push("Binary          : ${desc.binary_name}\n")
+    msg.push("BLAKE3-256      : ${desc.blake3_digest}\n")
+    msg.push("Required Rights : $rights\n")
+    msg.push("Passkey Locks   : $locks -> ${desc.passkey_approve_uri}\n")
+    msg.push("Discovery       : dynamic_mesh_discovery=true, zero_personal_hosts=true\n")
+    msg.push("Security Audit  : PASS (0 secret/loopback/personal-host leaks)")
+    out(msg, 0)
+}
+
+priv fn cmd_plan_or_install(args: Vec<str>, is_install: bool) -> u8 needs { std.sys.Stdio, std.sys.Env, std.sys.Process, std.sys.Fs } {
+    if args.len() < 2 {
+        return out("{\"ok\":false,\"error\":\"usage: ce-cap-install plan|install <slug> [--dry-run] [--mode auto|daemon|client] [--json]\"}", 2)
+    }
+    let slug = args[1].clone()
+    let .Some(desc) = find_by_slug(slug) else {
+        return out("{\"ok\":false,\"error\":\"capability_not_found\",\"slug\":\"$slug\"}", 1)
+    }
+    let host = detect_host(args)
+    let mode = flag_val(args, "--mode", "auto")
+    let dry_run = !is_install || has_flag(args, "--dry-run")
+
+    let verify_file = flag_val(args, "--verify-file", "")
+    if verify_file.len() > 0 {
+        let raw = std.sys.Fs.read(verify_file) catch {
+            std.sys.IoError { .. } => return out("{\"ok\":false,\"error\":\"verify_file_read_failed\"}", 1),
+        }
+        let expected = flag_val(args, "--expected-blake3", desc.blake3_digest)
+        if !verify_blake3_bytes(raw, expected) {
+            return out("{\"ok\":false,\"error\":\"DigestMismatch\",\"detail\":\"BLAKE3-256 verification failed closed\"}", 4)
+        }
+    }
+
+    let plan = build_install_plan(desc, host, mode, dry_run)
+    let exit_code: u8 = if plan.ok { 0 } else { 3 }
+    if has_flag(args, "--json") {
+        return out(std.json.encode(plan), exit_code)
+    }
+    let status = if plan.ok { "READY" } else { "DENIED (${plan.denial_code})" }
+    let header = "Install Plan [${plan.slug}] -> $status | target=${plan.arch_target} | mode=${plan.mode} | dry_run=${plan.dry_run}\n"
+    for i in 0..plan.steps.len() {
+        header.push("  ${plan.steps[i]}\n")
+    }
+    for i in 0..plan.notes.len() {
+        header.push("  note: ${plan.notes[i]}\n")
+    }
+    out(header.trim(), exit_code)
+}
+
+priv fn cmd_verify(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } {
+    if args.len() < 2 {
+        return out("{\"ok\":false,\"error\":\"usage: ce-cap-install verify <manifest.json>\"}", 2)
+    }
+    let path = args[1].clone()
+    let text = std.sys.Fs.read_text(path) catch {
+        std.sys.IoError { .. } => return out("{\"ok\":false,\"error\":\"file_read_failed\"}", 1),
+        std.Malformed { .. } => return out("{\"ok\":false,\"error\":\"invalid_utf8\"}", 1),
+    }
+    let text_rep = scan_text_generality(text)
+    if !text_rep.ok {
+        return out(std.json.encode(text_rep), 3)
+    }
+    let desc = std.json.decode<CapabilityDescriptor>(text) catch {
+        std.json.Bad { .. } => return out("{\"ok\":false,\"error\":\"invalid_descriptor_json\"}", 3),
+    }
+    let rep = validate_descriptor(desc)
+    let code: u8 = if rep.ok { 0 } else { 3 }
+    out(std.json.encode(rep), code)
+}
+
+priv fn cmd_blake3(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } {
+    if args.len() < 2 {
+        return out("{\"ok\":false,\"error\":\"usage: ce-cap-install blake3 <file>\"}", 2)
+    }
+    let path = args[1].clone()
+    let data = std.sys.Fs.read(path) catch {
+        std.sys.IoError { .. } => return out("{\"ok\":false,\"error\":\"file_read_failed\"}", 1),
+    }
+    let hex = blake3_hex_bytes(data)
+    out(hex, 0)
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 0 {
+            return out("usage: ce-cap-install <list|inspect|plan|install|verify|blake3|health> [args]", 2)
+        }
+        let cmd = args[0].clone()
+        if cmd == "health" {
+            return out("{\"ok\":true,\"tool\":\"ce-cap-install\",\"blood\":\"0.0.26\",\"license\":\"MIT OR Apache-2.0\",\"catalog_count\":7}", 0)
+        }
+        if cmd == "list" {
+            return cmd_list(args)
+        }
+        if cmd == "inspect" {
+            return cmd_inspect(args)
+        }
+        if cmd == "plan" {
+            return cmd_plan_or_install(args, false)
+        }
+        if cmd == "install" {
+            return cmd_plan_or_install(args, true)
+        }
+        if cmd == "verify" {
+            return cmd_verify(args)
+        }
+        if cmd == "blake3" {
+            return cmd_blake3(args)
+        }
+        out("{\"ok\":false,\"error\":\"unknown_command\",\"usage\":\"ce-cap-install <list|inspect|plan|install|verify|blake3|health>\"}", 2)
+    }
+}

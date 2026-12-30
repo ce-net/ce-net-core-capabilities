@@ -1,0 +1,294 @@
+namespace ce_cap_install
+
+test "builtin_catalog_has_all_7_general_capabilities" {
+    let items = builtin_catalog()
+    assert(items.len() == 7)
+    for i in 0..items.len() {
+        let rep = validate_descriptor(items[i])
+        assert(rep.ok)
+        assert(rep.findings.len() == 0)
+    }
+}
+
+test "find_by_slug_resolves_known_and_denies_unknown" {
+    let found = find_by_slug("compute-recovery")
+    assert(found.is_some())
+    let found2 = find_by_slug("browser-blood-core")
+    assert(found2.is_some())
+    let missing = find_by_slug("nonexistent-cap")
+    assert(missing.is_none())
+}
+
+test "blake3_digest_verifies_authentic_and_rejects_tamper" {
+    let payload = std.bytes.of_str("pure-blood-capability-binary-v1")
+    let good = blake3_hex_bytes(payload)
+    assert(is_valid_hex64(good))
+    assert(verify_blake3_bytes(payload, good))
+
+    let tampered = std.bytes.of_str("pure-blood-capability-binary-v2")
+    assert(!verify_blake3_bytes(tampered, good))
+    assert(!verify_blake3_bytes(payload, "not-a-valid-hex-digest"))
+}
+
+test "slug_validation_fail_closed" {
+    assert(is_valid_slug("compute-recovery"))
+    assert(is_valid_slug("bot-auditor"))
+    assert(!is_valid_slug("ab"))
+    assert(!is_valid_slug("BadUpper"))
+    assert(!is_valid_slug("double--dash"))
+    assert(!is_valid_slug("trailing-"))
+    assert(!is_valid_slug("-leading"))
+    assert(!is_valid_slug("bad_underscore"))
+}
+
+test "pure_ce_uri_enforcement" {
+    assert(is_pure_ce_uri("ce://compute-recovery"))
+    assert(is_pure_ce_uri("ce://core-caps"))
+    assert(!is_pure_ce_uri("http://localhost:8080/ce/app"))
+    assert(!is_pure_ce_uri("https://example.com"))
+    assert(!is_pure_ce_uri("ce://../escape"))
+    assert(!is_pure_ce_uri("ce://user@host"))
+    assert(!is_pure_ce_uri("ce://"))
+}
+
+test "passkey_lock_auto_grant_pay_denied" {
+    let .Some(base) = find_by_slug("standing-grants") else { assert(false); return }
+    let bad_rights: Vec<str> = []
+    bad_rights.push("Read")
+    bad_rights.push("Pay")
+    let bad = CapabilityDescriptor {
+        protocol: base.protocol,
+        kind: base.kind,
+        cell_id: base.cell_id,
+        slug: base.slug,
+        name: base.name,
+        version: base.version,
+        summary: base.summary,
+        uri: base.uri,
+        license: base.license,
+        market_backend: base.market_backend,
+        single_shared_market_backend: base.single_shared_market_backend,
+        price_minor: base.price_minor,
+        currency: base.currency,
+        visibility: base.visibility,
+        dynamic_mesh_discovery: base.dynamic_mesh_discovery,
+        zero_personal_hosts: base.zero_personal_hosts,
+        supported_archs: base.supported_archs,
+        binary_name: base.binary_name,
+        cli_aliases: base.cli_aliases,
+        service_unit: base.service_unit,
+        daemon_capable: base.daemon_capable,
+        blake3_digest: base.blake3_digest,
+        required_rights: bad_rights,
+        hard_denied_passkey_locks: base.hard_denied_passkey_locks,
+        passkey_approve_uri: base.passkey_approve_uri,
+    }
+    let rep = validate_descriptor(bad)
+    assert(!rep.ok)
+    assert(rep.code == "FAIL_CLOSED")
+}
+
+test "passkey_lock_auto_grant_external_send_and_delete_denied" {
+    assert(is_passkey_locked_right("Pay"))
+    assert(is_passkey_locked_right("SignLegal"))
+    assert(is_passkey_locked_right("PermanentDelete"))
+    assert(is_passkey_locked_right("ExternalSend"))
+    assert(is_passkey_locked_right("ExternalSend:email"))
+    assert(!is_passkey_locked_right("Read"))
+    assert(!is_passkey_locked_right("Run"))
+}
+
+test "missing_hard_denied_passkey_locks_rejected" {
+    let r: Vec<str> = []
+    r.push("Read")
+    let partial_locks: Vec<str> = []
+    partial_locks.push("Pay")
+    let errs = check_passkey_locks(r, partial_locks, APPROVE_URI)
+    assert(errs.len() > 0)
+}
+
+test "wrong_passkey_approve_uri_rejected" {
+    let r: Vec<str> = []
+    r.push("Read")
+    let locks: Vec<str> = []
+    locks.push("Pay")
+    locks.push("SignLegal")
+    locks.push("PermanentDelete")
+    locks.push("ExternalSend")
+    let errs = check_passkey_locks(r, locks, "https://example.invalid/approve")
+    assert(errs.len() > 0)
+}
+
+test "loopback_proxy_leak_rejected" {
+    let lb = "127."
+    let sample = "url: http://${lb}0.0.1:7780/ce/test"
+    let rep = scan_text_generality(sample)
+    assert(!rep.ok)
+}
+
+test "static_private_ip_leak_rejected" {
+    let rep1 = scan_text_generality("peer=192.168.1.50")
+    assert(!rep1.ok)
+    let rep2 = scan_text_generality("mesh=10.77.9.9")
+    assert(!rep2.ok)
+    let rep3 = scan_text_generality("tailnet=100.98.5.5")
+    assert(!rep3.ok)
+}
+
+test "personal_home_path_and_email_leak_rejected" {
+    let rep1 = scan_text_generality("path=/Users/alice/dev")
+    assert(!rep1.ok)
+    let rep2 = scan_text_generality("path=/home/bob/dev")
+    assert(!rep2.ok)
+    let rep3 = scan_text_generality("contact=person@gmail.com")
+    assert(!rep3.ok)
+    let rep4 = scan_text_generality("host=\"work-desk\"")
+    assert(!rep4.ok)
+}
+
+test "secret_patterns_rejected_fail_closed" {
+    let pem = "-----BEGIN "
+    let pkey = "PRIVATE KEY-----"
+    assert(!scan_text_generality("${pem}${pkey}").ok)
+    let aws_p = "AK"
+    assert(!scan_text_generality("token=${aws_p}IA1234567890ABCDEF").ok)
+    let gh_p = "gh"
+    assert(!scan_text_generality("auth=${gh_p}p_secretvalue").ok)
+    assert(!scan_text_generality("Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig").ok)
+}
+
+test "clean_general_descriptor_passes_generality_scan" {
+    let clean = "{\"uri\":\"ce://core-caps\",\"dynamic_mesh_discovery\":true,\"unit\":\"%h/.local/bin/ce-perm\"}"
+    let rep = scan_text_generality(clean)
+    assert(rep.ok)
+    assert(rep.findings.len() == 0)
+}
+
+test "plan_linux_aarch64_worker_daemon_succeeds" {
+    let .Some(desc) = find_by_slug("session-boot") else { assert(false); return }
+    let host = HostProfile {
+        os: "linux",
+        arch: "aarch64",
+        role: "worker",
+        sacred_workstation: false,
+        free_disk_mb: 16384,
+        load_pct: 32,
+    }
+    let plan = build_install_plan(desc, host, "auto", true)
+    assert(plan.ok)
+    assert(plan.mode == "daemon")
+    assert(plan.arch_target == "linux/aarch64")
+    assert(plan.dry_run)
+    assert(plan.steps.len() >= 5)
+}
+
+test "plan_linux_x86_64_worker_cli_only_succeeds" {
+    let .Some(desc) = find_by_slug("browser-blood-core") else { assert(false); return }
+    let host = HostProfile {
+        os: "linux",
+        arch: "x86_64",
+        role: "worker",
+        sacred_workstation: false,
+        free_disk_mb: 8192,
+        load_pct: 40,
+    }
+    let plan = build_install_plan(desc, host, "auto", true)
+    assert(plan.ok)
+    assert(plan.mode == "client")
+    assert(plan.arch_target == "linux/x86_64")
+}
+
+test "plan_sacred_workstation_denies_daemon_and_allows_client" {
+    let .Some(desc) = find_by_slug("triad-harness") else { assert(false); return }
+    let mac = HostProfile {
+        os: "darwin",
+        arch: "arm64",
+        role: "workstation",
+        sacred_workstation: true,
+        free_disk_mb: 20480,
+        load_pct: 15,
+    }
+    let denied = build_install_plan(desc, mac, "daemon", true)
+    assert(!denied.ok)
+    assert(denied.denial_code == "SacredWorkstationDenied")
+
+    let allowed = build_install_plan(desc, mac, "auto", true)
+    assert(allowed.ok)
+    assert(allowed.mode == "client")
+    assert(allowed.arch_target == "darwin/arm64-client")
+}
+
+test "plan_admission_denies_low_disk_and_high_load" {
+    let .Some(desc) = find_by_slug("recursive") else { assert(false); return }
+    let low_disk = HostProfile {
+        os: "linux",
+        arch: "aarch64",
+        role: "worker",
+        sacred_workstation: false,
+        free_disk_mb: 128,
+        load_pct: 20,
+    }
+    let d1 = build_install_plan(desc, low_disk, "daemon", true)
+    assert(!d1.ok)
+    assert(d1.denial_code == "DiskFloorDenied")
+
+    let high_load = HostProfile {
+        os: "linux",
+        arch: "aarch64",
+        role: "worker",
+        sacred_workstation: false,
+        free_disk_mb: 8192,
+        load_pct: 94,
+    }
+    let d2 = build_install_plan(desc, high_load, "daemon", true)
+    assert(!d2.ok)
+    assert(d2.denial_code == "LoadCeilingDenied")
+}
+
+test "plan_unsupported_arch_fails_closed" {
+    let .Some(desc) = find_by_slug("bot-auditor") else { assert(false); return }
+    let exotic = HostProfile {
+        os: "plan9",
+        arch: "mips64",
+        role: "worker",
+        sacred_workstation: false,
+        free_disk_mb: 8192,
+        load_pct: 10,
+    }
+    let res = build_install_plan(desc, exotic, "daemon", true)
+    assert(!res.ok)
+    assert(res.denial_code == "UnsupportedArch")
+}
+
+test "market_backend_silo_rejected" {
+    let .Some(base) = find_by_slug("compute-recovery") else { assert(false); return }
+    let silo = CapabilityDescriptor {
+        protocol: base.protocol,
+        kind: base.kind,
+        cell_id: base.cell_id,
+        slug: base.slug,
+        name: base.name,
+        version: base.version,
+        summary: base.summary,
+        uri: base.uri,
+        license: base.license,
+        market_backend: "ce://custom-silo",
+        single_shared_market_backend: false,
+        price_minor: base.price_minor,
+        currency: base.currency,
+        visibility: base.visibility,
+        dynamic_mesh_discovery: base.dynamic_mesh_discovery,
+        zero_personal_hosts: base.zero_personal_hosts,
+        supported_archs: base.supported_archs,
+        binary_name: base.binary_name,
+        cli_aliases: base.cli_aliases,
+        service_unit: base.service_unit,
+        daemon_capable: base.daemon_capable,
+        blake3_digest: base.blake3_digest,
+        required_rights: base.required_rights,
+        hard_denied_passkey_locks: base.hard_denied_passkey_locks,
+        passkey_approve_uri: base.passkey_approve_uri,
+    }
+    let rep = validate_descriptor(silo)
+    assert(!rep.ok)
+}
